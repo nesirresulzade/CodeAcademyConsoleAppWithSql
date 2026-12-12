@@ -1,6 +1,6 @@
 # TravelEase
 
-C# və SQL ilə tur rezervasiyası üçün tədris layihəsi. İlk modul yalnız konsolun açılış panelini göstərir.
+C# və SQL ilə tur rezervasiyası üçün tədris layihəsi. İlk beş modulun izahı [kod bələdçisində](GUIDE.md) verilib. Hazırda konsol açılış panelini göstərir.
 
 ## İşə salmaq
 

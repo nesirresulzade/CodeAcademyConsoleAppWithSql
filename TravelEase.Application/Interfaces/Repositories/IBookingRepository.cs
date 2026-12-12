@@ -16,5 +16,5 @@ public interface IBookingRepository
     IReadOnlyList<Booking> GetAll(int? userId);
     IReadOnlyList<Booking> GetBookingsByTour(int tourId, int? userId);
     IReadOnlyList<Booking> SearchBookings(string customerName, int? userId);
-    IReadOnlyList<Booking> FilterBookings(BookingFilter filter, int? userId);
+    IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter, int? userId);
 }

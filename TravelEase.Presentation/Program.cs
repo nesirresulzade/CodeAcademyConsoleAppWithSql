@@ -1,12 +1,27 @@
-using Spectre.Console;
 using System.Text;
+using TravelEase.Application.Services;
+using TravelEase.Infrastructure.Data;
+using TravelEase.Presentation;
+using static TravelEase.Presentation.Screen;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-var welcome = new Panel(
-    new Markup("[bold aqua]TravelEase[/]\nExplore. Book. Travel."))
-    .Border(BoxBorder.Rounded)
-    .BorderColor(Color.Blue);
+using var db = new AppDbContext();
+var work = new UnitOfWork(db);
+var auth = new AuthMenu(new AuthService(work));
 
-AnsiConsole.Write(welcome);
-AnsiConsole.MarkupLine("[grey]Setup preview. No database connected.[/]");
+try
+{
+    while (true)
+    {
+        Header("Explore. Book. Travel.");
+        Console.WriteLine("Training app · Use test passwords only. Passwords are visible and saved as plain text.");
+        string choice = Choose("Welcome", "Sign in", "Create account", "Exit");
+        if (choice == "Exit") break;
+        if (choice == "Create account")
+            Run(auth.Register);
+        else
+            Run(() => new Dashboard(work, auth, auth.Login()).Show());
+    }
+}
+catch (EndOfStreamException) { }
