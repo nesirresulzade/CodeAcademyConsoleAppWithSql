@@ -6,6 +6,7 @@ using TravelEase.Application.Services;
 using TravelEase.Domain.Entities;
 using TravelEase.Domain.Enums;
 using TravelEase.Infrastructure.Data;
+using TravelEase.Presentation;
 
 internal static class SqlChecks
 {
@@ -97,10 +98,36 @@ internal static class SqlChecks
             Check(tours.GetById(second).Price == 100, "update price");
             tours.Delete(second);
             Check(tours.GetAll().Count == 1 && work.Bookings.GetById(other) == null, "delete");
+            if (Console.IsInputRedirected)
+                CheckMenus(work, today.AddDays(8));
         }
         finally
         {
             db.Database.EnsureDeleted();
+        }
+    }
+
+    private static void CheckMenus(UnitOfWork work, DateOnly date)
+    {
+        var original = Console.In;
+        var auth = new AuthMenu(new AuthService(work));
+        try
+        {
+            Console.SetIn(new StringReader($"1\n5\nBakı [test]\nBakı\n{date:dd.MM.yyyy}\n35\n10\n2\n9\n3\n3\n5\n"));
+            var admin = new User { FullName = "Test Admin", Role = UserRole.Admin };
+            new Dashboard(work, auth, admin).Show();
+            int id = work.Tours.SearchTours("Bakı").Single().Id;
+
+            Console.SetIn(new StringReader("Test User\nmenu@example.org\nExample1!\nExample1!\nmenu@example.org\nExample1!\n2\n2\n1\nTest User\n3\n2\n1\n9\n4\n"));
+            auth.Register();
+            var user = auth.Login();
+            new Dashboard(work, auth, user).Show();
+            Check(work.Tours.GetAvailableSeats(id) == 7 && work.Bookings.GetAll(user.Id).Count == 1,
+                "admin creation, statistics, registration, login and booking via menus");
+        }
+        finally
+        {
+            Console.SetIn(original);
         }
     }
 }

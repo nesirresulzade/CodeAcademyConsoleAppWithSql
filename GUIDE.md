@@ -3,7 +3,7 @@
 ## Başlanğıc
 
 - `TravelEase.sln` dörd layihəni bir yerdə açır. Hər layihənin `.csproj` faylı .NET versiyasını və istinadlarını müəyyən edir.
-- `TravelEase.Presentation/Program.cs` UTF-8 mətn rejimini seçir və Spectre.Console ilə açılış panelini çəkir. Servislər hələ menyuya qoşulmayıb.
+- `TravelEase.Presentation/Program.cs` UTF-8 mətn rejimini seçir, AppDbContext və UnitOfWork yaradır, girişdən sonra Dashboard açır.
 - `.gitignore` lokal IDE və build fayllarını Git-dən kənarda saxlayır.
 
 ## Domain
@@ -51,13 +51,7 @@
 
 `OnModelCreating` qiyməti iki onluq mərtəbə ilə saxlayır. E-poçt üçün unikal indeks böyük və kiçik hərf fərqini nəzərə almır. TourId və UserId xarici açarları rezervasiyaları tur və istifadəçi ilə əlaqələndirir. Role və Status mətn kimi saxlanılır. Bu tədris versiyasında yalnız sınaq şifrələri istifadə et.
 
-Visual Studio-da Package Manager Console vasitəsilə ilk migration fayllarını yarat.
-
-```powershell
-Add-Migration InitialCreate -Project TravelEase.Infrastructure -StartupProject TravelEase.Presentation -Context AppDbContext
-```
-
-Yaradılmış faylları yoxladıqdan sonra bazaya tətbiq etmək üçün ayrıca əmri işə sal.
+ConnectionSqlDB migration-ı artıq repodadır. Yeni bazada Visual Studio-nun Package Manager Console pəncərəsində onu tətbiq et.
 
 ```powershell
 Update-Database -Project TravelEase.Infrastructure -StartupProject TravelEase.Presentation -Context AppDbContext
@@ -75,6 +69,25 @@ Update-Database -Project TravelEase.Infrastructure -StartupProject TravelEase.Pr
 | Data/UnitOfWork.cs | Repository-lər eyni AppDbContext ilə işləyir. SaveChanges SQL əmrini icra edir. Tranzaksiyada dəyişiklik yalnız Commit uğurlu olanda qalıcı olur. |
 
 GetForUpdate turu oxuyarkən UPDLOCK və HOLDLOCK ilə kilidləyir. İkinci rezervasiya eyni turu yoxlamaq üçün birincinin bitməsini gözləyir. AppDbContext hər yazıdan sonra izlənən obyektləri təmizləyir.
+
+## Presentation
+
+| Fayl | Vəzifə |
+|---|---|
+| UI/Screen.cs | Başlıq, ox düymələri ilə seçim, rəqəm girişi, təsdiq və xəta mesajları. Terminala giriş yönləndiriləndə rəqəmli menyu işləyir. |
+| UI/Forms.cs | Məbləğ və tarix daxil etməyi, ASC və DESC seçimini, cədvəllərdə hər səhifədə səkkiz nəticə göstərməyi idarə edir. |
+| Menus/AuthMenu.cs | Register, Login və profil üzərindən şifrə dəyişikliyi üçün məlumat toplayır. |
+| Menus/Dashboard.cs | Giriş edən istifadəçinin roluna uyğun menyu qurur və servislərə həmin hesabı ötürür. |
+| Menus/TourMenu.cs | Turları göstərir, boş yerləri və doluluğu hesablayan sorğuları çağırır. Admin üçün yaratma, dəyişmə və silmə seçimləri açılır. |
+| Menus/BookingMenu.cs | Boş yeri olan turları seçməyə imkan verir. Təsdiqdən əvvəl cari qiyməti yer sayına vurur. |
+| Menus/Reports.cs | Dashboard saylarını və admin üçün ən çox yer tutulan turların qrafikini göstərir. |
+
+### Təqdimatda sınamaq üçün
+
+1. Admin hesabı ilə 10 yerlik tur yarat. Adi hesabla daxil olub 7 yer götür.
+2. Qalan 3 yerdən artıq sifariş verməyə çalış. Sonra sifarişi 8 yerə dəyiş. Boş yer sayı 2 olmalıdır.
+3. Rezervasiyanı iki dəfə ləğv et. Boş yer sayı hər iki dəfə 10 qalmalıdır. Cancelled filtrində qeyd görünməlidir.
+4. Proqramı bağlayıb aç. Admin hesabında rezervasiya tarixçəsini və aktiv yerlərin statistikasını müqayisə et.
 
 ## Yoxlamalar
 
