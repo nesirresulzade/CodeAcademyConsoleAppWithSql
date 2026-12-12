@@ -63,6 +63,21 @@ Yaradılmış faylları yoxladıqdan sonra bazaya tətbiq etmək üçün ayrıca
 Update-Database -Project TravelEase.Infrastructure -StartupProject TravelEase.Presentation -Context AppDbContext
 ```
 
+## Infrastructure
+
+| Fayl | Vəzifə |
+|---|---|
+| Migrations/20261212094027_ConnectionSqlDB.cs | Up cədvəlləri, əlaqələri və indeksləri yaradır. Down dəyişiklikləri geri qaytarır. |
+| Migrations/20261212094027_ConnectionSqlDB.Designer.cs və AppDbContextModelSnapshot.cs | EF Core modelin migration zamanı və son versiyada necə olduğunu saxlayır. |
+| Repositories/UserRepository.cs | Hesabı yazır, e-poçtla tapır və şifrəni dəyişir. |
+| Repositories/TourRepository.cs | Tur sorğularını SQL-ə çevirir. Aktiv yerləri cəmləyib tutumdan çıxır. |
+| Repositories/BookingRepository.cs | ForUser adi istifadəçinin nəticələrini öz hesabı ilə məhdudlaşdırır. ToList çağırılana qədər filtrlər sorğuya əlavə olunur. |
+| Data/UnitOfWork.cs | Repository-lər eyni AppDbContext ilə işləyir. SaveChanges SQL əmrini icra edir. Tranzaksiyada dəyişiklik yalnız Commit uğurlu olanda qalıcı olur. |
+
+GetForUpdate turu oxuyarkən UPDLOCK və HOLDLOCK ilə kilidləyir. İkinci rezervasiya eyni turu yoxlamaq üçün birincinin bitməsini gözləyir. AppDbContext hər yazıdan sonra izlənən obyektləri təmizləyir.
+
 ## Yoxlamalar
 
-`tests/Checks.csproj` ayrıca konsol layihəsidir. `tests/Program.cs` sınaq məlumatlarını yaddaşda saxlayır. Repo qovluğundan `dotnet run --project tests/Checks.csproj` əmri ilə işə düşür. SQL tranzaksiyaları və paralel sorğular üçün ayrıca inteqrasiya sınağı lazımdır.
+`tests/Checks.csproj` ayrıca konsol layihəsidir. `tests/Program.cs` sınaq məlumatlarını yaddaşda saxlayır. Repo qovluğundan `dotnet run --project tests/Checks.csproj` əmri ilə işə düşür.
+
+`dotnet run --project tests/Checks.csproj -- --sql` əlavə olaraq `tests/SqlChecks.cs` faylındakı sınaqları işlədir. Lokal SQLEXPRESS-də unikal adlı müvəqqəti baza yaradır, migration tətbiq edir, sorğuları, rollback və paralel rezervasiyaları yoxlayır, sonda yalnız həmin bazanı silir.

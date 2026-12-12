@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../TravelEase.Application/TravelEase.Application.csproj" />
+    <ProjectReference Include="../TravelEase.Infrastructure/TravelEase.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

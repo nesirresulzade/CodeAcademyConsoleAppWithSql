@@ -7,6 +7,9 @@ using TravelEase.Application.Validators;
 using TravelEase.Domain.Entities;
 using TravelEase.Domain.Enums;
 
+if (args.Contains("--sql"))
+    SqlChecks.Run();
+
 void Check(bool condition, string name)
 {
     if (!condition) throw new Exception(name);
