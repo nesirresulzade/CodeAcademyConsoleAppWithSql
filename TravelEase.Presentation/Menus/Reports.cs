@@ -16,18 +16,18 @@ public class Reports
         this.bookings = bookings;
     }
 
-    public void Summary(bool admin)
+    public void Summary()
     {
         var items = bookings.GetAll();
         int active = items.Count(b => b.Status == BookingStatus.Active);
         var table = new Table().RoundedBorder();
-        if (admin) table.AddColumn("Tours");
-        table.AddColumn(admin ? "Bookings" : "My bookings");
+        table.AddColumn("Tours");
+        table.AddColumn("Bookings");
         table.AddColumn("[green]Active[/]");
         table.AddColumn("[red]Cancelled[/]");
         table.AddColumn("Reserved seats");
         var values = new List<string>();
-        if (admin) values.Add(tours.GetAll().Count.ToString());
+        values.Add(tours.GetAll().Count.ToString());
         values.Add(items.Count.ToString());
         values.Add(active.ToString());
         values.Add((items.Count - active).ToString());
@@ -39,7 +39,7 @@ public class Reports
     public void Show()
     {
         Header("Statistics");
-        Summary(true);
+        Summary();
         var results = tours.GetMostBookedTours(Number("Most booked tours · top count"));
         if (results.Count == 0 || results[0].BookedSeats == 0)
         {

@@ -52,7 +52,7 @@ public class AuthMenu
     public void Profile(User user)
     {
         Header("My profile");
-        Console.WriteLine($"{user.FullName}  •  {user.Email}  •  {user.Role}");
+        Console.WriteLine($"{user.FullName}  •  {user.Email}");
         if (Choose("Account", "Change password", "Back") == "Back") return;
         auth.ChangePassword(user, Read("Current password"), Read("New password"), Read("Confirm password"));
         Success("Password updated.");

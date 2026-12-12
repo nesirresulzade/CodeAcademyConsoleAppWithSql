@@ -1,6 +1,5 @@
 using TravelEase.Application.Interfaces;
 using TravelEase.Application.Services;
-using TravelEase.Domain.Enums;
 using TravelEase.Domain.Entities;
 using static TravelEase.Presentation.Screen;
 
@@ -18,11 +17,10 @@ public class Dashboard
     {
         this.auth = auth;
         this.user = user;
-        bool admin = user.Role == UserRole.Admin;
-        var tourService = new TourService(work, user);
-        tours = new TourMenu(tourService, admin);
+        var tourService = new TourService(work);
+        tours = new TourMenu(tourService);
         var bookingService = new BookingService(work, user);
-        bookings = new BookingMenu(bookingService, tourService, admin);
+        bookings = new BookingMenu(bookingService, tourService);
         reports = new Reports(tourService, bookingService);
     }
 
@@ -30,20 +28,15 @@ public class Dashboard
     {
         while (true)
         {
-            Header($"{user.FullName} · {user.Role}");
-            bool admin = user.Role == UserRole.Admin;
-            reports.Summary(admin);
-            string bookingLabel = admin ? "Bookings" : "My bookings";
-            var options = new List<string> { "Tours", bookingLabel };
-            if (admin) options.Add("Statistics");
-            options.AddRange(new[] { "My profile", "Logout", "Exit" });
-            string choice = Choose("Dashboard", options.ToArray());
+            Header(user.FullName);
+            reports.Summary();
+            string choice = Choose("Dashboard", "Tours", "Bookings", "Statistics", "My profile", "Logout", "Exit");
             if (choice == "Statistics")
             {
                 Run(reports.Show);
                 continue;
             }
-            if (choice == bookingLabel)
+            if (choice == "Bookings")
             {
                 bookings.Show();
                 continue;

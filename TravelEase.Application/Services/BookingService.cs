@@ -10,12 +10,10 @@ namespace TravelEase.Application.Services;
 
 public class BookingService(IUnitOfWork work, User currentUser) : IBookingService
 {
-    private int? OwnerId => currentUser.Role == UserRole.Admin ? null : currentUser.Id;
-
     private Booking Find(int id, bool forUpdate)
     {
         var booking = forUpdate ? work.Bookings.GetForUpdate(id) : work.Bookings.GetById(id);
-        if (booking == null || (OwnerId != null && booking.UserId != OwnerId))
+        if (booking == null)
             throw new InvalidOperationException("Rezervasiya tapılmadı.");
         return booking;
     }
@@ -50,7 +48,7 @@ public class BookingService(IUnitOfWork work, User currentUser) : IBookingServic
 
     public Booking GetById(int id) => Find(id, false);
 
-    public IReadOnlyList<Booking> GetAll() => work.Bookings.GetAll(OwnerId);
+    public IReadOnlyList<Booking> GetAll() => work.Bookings.GetAll();
 
     public void Update(int id, int tourId, string customerName, int seats)
     {
@@ -84,18 +82,16 @@ public class BookingService(IUnitOfWork work, User currentUser) : IBookingServic
 
     public void Delete(int id)
     {
-        if (currentUser.Role != UserRole.Admin)
-            throw new UnauthorizedAccessException("Yalnız admin rezervasiyanı silə bilər.");
         work.ExecuteInTransaction(() => work.Bookings.Delete(Find(id, true).Id));
     }
 
-    public IReadOnlyList<Booking> GetBookingsByTour(int tourId) => work.Bookings.GetBookingsByTour(tourId, OwnerId);
+    public IReadOnlyList<Booking> GetBookingsByTour(int tourId) => work.Bookings.GetBookingsByTour(tourId);
 
-    public IReadOnlyList<Booking> SearchBookings(string name) => work.Bookings.SearchBookings(name.Trim(), OwnerId);
+    public IReadOnlyList<Booking> SearchBookings(string name) => work.Bookings.SearchBookings(name.Trim());
 
     public IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter)
     {
         FilterValidator.Validate(filter);
-        return work.Bookings.FilterBookings(filter, OwnerId);
+        return work.Bookings.FilterBookings(filter);
     }
 }

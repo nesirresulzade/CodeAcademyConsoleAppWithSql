@@ -49,33 +49,25 @@ public class BookingRepository : IBookingRepository
         db.Bookings.Where(item => item.Id == id).ExecuteDelete();
     }
 
-    private IQueryable<Booking> ForUser(int? userId)
+    public IReadOnlyList<Booking> GetAll()
     {
-        var query = db.Bookings.AsNoTracking();
-        if (userId.HasValue)
-            query = query.Where(b => b.UserId == userId.Value);
-        return query;
+        return db.Bookings.AsNoTracking().OrderBy(b => b.Id).ToList();
     }
 
-    public IReadOnlyList<Booking> GetAll(int? userId)
+    public IReadOnlyList<Booking> GetBookingsByTour(int tourId)
     {
-        return ForUser(userId).OrderBy(b => b.Id).ToList();
+        return db.Bookings.AsNoTracking().Where(b => b.TourId == tourId).OrderBy(b => b.Id).ToList();
     }
 
-    public IReadOnlyList<Booking> GetBookingsByTour(int tourId, int? userId)
+    public IReadOnlyList<Booking> SearchBookings(string customerName)
     {
-        return ForUser(userId).Where(b => b.TourId == tourId).OrderBy(b => b.Id).ToList();
-    }
-
-    public IReadOnlyList<Booking> SearchBookings(string customerName, int? userId)
-    {
-        return ForUser(userId).Where(b => b.CustomerName.Contains(customerName))
+        return db.Bookings.AsNoTracking().Where(b => b.CustomerName.Contains(customerName))
             .OrderBy(b => b.Id).ToList();
     }
 
-    public IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter, int? userId)
+    public IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter)
     {
-        var query = ForUser(userId);
+        var query = db.Bookings.AsNoTracking();
         if (filter.Status.HasValue)
             query = query.Where(b => b.Status == filter.Status.Value);
         if (filter.From.HasValue)

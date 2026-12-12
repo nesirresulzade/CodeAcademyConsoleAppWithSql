@@ -1,5 +1,4 @@
 using TravelEase.Domain.Entities;
-using TravelEase.Domain.Enums;
 using TravelEase.Application.DTOs;
 
 using TravelEase.Application.Interfaces;
@@ -8,17 +7,10 @@ using TravelEase.Application.Interfaces.Services;
 
 namespace TravelEase.Application.Services;
 
-public class TourService(IUnitOfWork work, User currentUser) : ITourService
+public class TourService(IUnitOfWork work) : ITourService
 {
-    private void RequireAdmin()
-    {
-        if (currentUser.Role != UserRole.Admin)
-            throw new UnauthorizedAccessException("Bu əməliyyat yalnız admin üçündür.");
-    }
-
     public int Create(Tour tour)
     {
-        RequireAdmin();
         TourValidator.Validate(tour);
         return work.Tours.Create(tour);
     }
@@ -30,7 +22,6 @@ public class TourService(IUnitOfWork work, User currentUser) : ITourService
 
     public void Update(Tour tour)
     {
-        RequireAdmin();
         TourValidator.Validate(tour);
         work.ExecuteInTransaction(() =>
         {
@@ -45,12 +36,11 @@ public class TourService(IUnitOfWork work, User currentUser) : ITourService
 
     public void Delete(int id)
     {
-        RequireAdmin();
         work.ExecuteInTransaction(() =>
         {
             if (work.Tours.GetForUpdate(id) == null)
                 throw new InvalidOperationException("Tur tapılmadı.");
-            if (work.Bookings.GetBookingsByTour(id, null).Count > 0)
+            if (work.Bookings.GetBookingsByTour(id).Count > 0)
                 throw new InvalidOperationException("Rezervasiyası olan tur silinə bilməz.");
             work.Tours.Delete(id);
         });
@@ -68,7 +58,6 @@ public class TourService(IUnitOfWork work, User currentUser) : ITourService
 
     public IReadOnlyList<TourStatisticsDto> GetMostBookedTours(int topCount)
     {
-        RequireAdmin();
         if (topCount <= 0)
             throw new ArgumentException("Tur sayı müsbət olmalıdır.");
         return work.Tours.GetMostBookedTours(topCount);

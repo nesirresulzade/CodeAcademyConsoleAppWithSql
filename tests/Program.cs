@@ -51,8 +51,8 @@ Reject<InvalidOperationException>(() => service.Update(id, 2, "Əli Əliyev", 4)
 service.Update(id, 1, "Əli Əliyev", 8);
 Check(store.GetAvailableSeats(1) == 0, "Reuse own seats");
 var other = new BookingService(store, new User { Id = 2 });
-Reject<InvalidOperationException>(() => other.CancelBooking(id), "Ownership");
-service.CancelBooking(id);
+other.CancelBooking(id);
+Check(service.GetById(id).Status == BookingStatus.Cancelled, "Shared access");
 service.CancelBooking(id);
 Check(store.GetAvailableSeats(1) == 8 && store.Updates == 2, "Cancel once");
 
@@ -97,8 +97,8 @@ class TestStore : IUnitOfWork, ITourRepository, IBookingRepository
     public IReadOnlyList<Tour> SearchTours(string key) => throw new NotSupportedException();
     public IReadOnlyList<Tour> FilterTours(TourFilterDto filter) => throw new NotSupportedException();
     public IReadOnlyList<TourStatisticsDto> GetMostBookedTours(int count) => throw new NotSupportedException();
-    public IReadOnlyList<Booking> GetAll(int? owner) => throw new NotSupportedException();
-    public IReadOnlyList<Booking> GetBookingsByTour(int tour, int? owner) => throw new NotSupportedException();
-    public IReadOnlyList<Booking> SearchBookings(string name, int? owner) => throw new NotSupportedException();
-    public IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter, int? owner) => throw new NotSupportedException();
+    IReadOnlyList<Booking> IBookingRepository.GetAll() => throw new NotSupportedException();
+    public IReadOnlyList<Booking> GetBookingsByTour(int tour) => throw new NotSupportedException();
+    public IReadOnlyList<Booking> SearchBookings(string name) => throw new NotSupportedException();
+    public IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter) => throw new NotSupportedException();
 }

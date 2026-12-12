@@ -2,7 +2,6 @@ using Spectre.Console;
 using TravelEase.Application.DTOs;
 using TravelEase.Application.Interfaces.Services;
 using TravelEase.Domain.Entities;
-using TravelEase.Domain.Enums;
 using static TravelEase.Presentation.Screen;
 
 namespace TravelEase.Presentation;
@@ -10,23 +9,23 @@ namespace TravelEase.Presentation;
 public class TourMenu
 {
     private readonly ITourService tours;
-    private readonly bool admin;
 
-    public TourMenu(ITourService tours, bool admin)
+    public TourMenu(ITourService tours)
     {
         this.tours = tours;
-        this.admin = admin;
     }
 
     public void Show()
     {
-        var options = new List<string> { "All tours", "Details and available seats", "Search", "Filter" };
-        if (admin) options.AddRange(new[] { "Create", "Edit", "Delete", "Most booked" });
-        options.Add("Back");
+        string[] options =
+        {
+            "Create tour", "All tours", "Tour by ID", "Update tour", "Delete tour",
+            "Search tours", "Filter tours", "Available seats", "Most booked tours", "Back"
+        };
         while (true)
         {
             Header("Tours · /back cancels input");
-            string choice = Choose("Tours", options.ToArray());
+            string choice = Choose("Tours", options);
             if (choice == "Back") return;
             Run(() => Execute(choice));
         }
@@ -37,12 +36,16 @@ public class TourMenu
         switch (choice)
         {
             case "All tours": ListTours(tours.GetAll()); break;
-            case "Details and available seats": Details(tours.GetById(Number("Tour ID"))); break;
-            case "Search": ListTours(tours.SearchTours(Read("Name or destination"))); break;
-            case "Filter": Filter(); break;
-            case "Create": Create(); break;
-            case "Edit": Edit(tours.GetById(Number("Tour ID"))); break;
-            case "Delete":
+            case "Tour by ID": Details(tours.GetById(Number("Tour ID"))); break;
+            case "Available seats":
+                int free = tours.GetAvailableSeats(Number("Tour ID"));
+                Console.WriteLine($"Available seats: {free}");
+                break;
+            case "Search tours": ListTours(tours.SearchTours(Read("Name or destination"))); break;
+            case "Filter tours": Filter(); break;
+            case "Create tour": Create(); break;
+            case "Update tour": Edit(tours.GetById(Number("Tour ID"))); break;
+            case "Delete tour":
                 Tour tour = tours.GetById(Number("Tour ID"));
                 if (Confirm($"Delete {tour.Name}?"))
                 {
@@ -50,7 +53,7 @@ public class TourMenu
                     Success("Tour deleted.");
                 }
                 break;
-            case "Most booked":
+            case "Most booked tours":
                 var results = tours.GetMostBookedTours(Number("Top count"));
                 Forms.Pages(results, new[] { "Tour", "Booked seats" },
                     t => new[] { Markup.Escape(t.Name), t.BookedSeats.ToString() });

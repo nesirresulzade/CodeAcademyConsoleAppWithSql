@@ -13,16 +13,16 @@ dotnet run --project TravelEase.Presentation
 
 Menyuda ↑ və ↓ ilə seçim et, Enter ilə təsdiqlə. Məlumat daxil edərkən geri qayıtmaq üçün `/back` yaz. Tarix formatı `dd.MM.yyyy` şəklindədir. Filtrdə lazım olmayan sahələri Enter ilə keç.
 
-## İlk admin
+## Ortaq menyu
 
-Yeni hesablar User rolu ilə açılır. Öz sınaq hesabını qeydiyyatdan keçir. SQL Server Management Studio-da aşağıdakı nümunədə e-poçtu həmin hesabın ünvanı ilə əvəz et və əmri icra et. Sonra yenidən daxil ol.
+Giriş edən hər kəs bütün tur və rezervasiyaları idarə edir. Mövcud bazada `RemoveUserRoles` migration-ı köhnə rol sütununu silir. Hesablar, turlar və rezervasiyalar saxlanılır.
 
-```sql
-USE TravelEaseDb;
-UPDATE dbo.Users SET Role = N'Admin' WHERE Email = N'admin@example.org';
-```
+| Bölmə | CRUD | Əlavə əməliyyatlar |
+|---|---|---|
+| Tours | Create tour, All tours, Tour by ID, Update tour, Delete tour | Search tours, Filter tours, Available seats, Most booked tours |
+| Bookings | Create booking, All bookings, Booking by ID, Update booking, Delete booking permanently | Bookings by tour, Search bookings, Filter bookings, Cancel booking |
 
-Admin tur yaradır və bütün rezervasiyaları görür. Adi istifadəçi öz rezervasiyalarına baxır, onları dəyişir və ləğv edir. Ləğv tarixçəni saxlayır. Tam silmə yalnız admin üçündür.
+Ləğv edilmiş rezervasiya tarixçədə qalır. Tam silmə qeydi bazadan çıxarır. Turun rezervasiyaları varsa, həmin turu silmək olmur.
 
 ## Layihələr
 
@@ -45,7 +45,7 @@ Hər modul üçün ayrıca branch açılır. İşlək dəyişikliklər ayrıca c
 | nesir/04-validation | Hesab, tur, rezervasiya və filtr yoxlamaları | 4 |
 | nesir/05-services | Hesablar, turlar, rezervasiyalar və tutum testləri | 4 |
 | nesir/06-sql | SQL bağlantısının inteqrasiyası, tranzaksiyalar, məlumatların saxlanması | 4 |
-| nesir/07-auth | Qeydiyyat, giriş, profil və rollar | 3 |
+| nesir/07-auth | Qeydiyyat, giriş və profil | 3 |
 | nesir/08-tours | Tur menyusu, CRUD, axtarış və filtrləmə | 4 |
 | nesir/09-bookings | Rezervasiya menyusu, dəyişiklik, ləğv və axtarış | 4 |
 | nesir/10-reports | Statistika, yekun testlər və təqdimat təlimatı | 3 |

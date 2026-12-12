@@ -46,7 +46,6 @@ public class AppDbContext : DbContext
         user.Property(u => u.FullName).HasMaxLength(150);
         user.Property(u => u.Email).HasMaxLength(255).UseCollation("Latin1_General_100_CI_AS");
         user.HasIndex(u => u.Email).IsUnique();
-        user.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
 
         var booking = modelBuilder.Entity<Booking>();
         booking.Property(b => b.CustomerName).HasMaxLength(150);
