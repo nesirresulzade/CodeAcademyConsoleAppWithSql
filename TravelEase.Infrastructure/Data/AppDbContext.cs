@@ -5,14 +5,34 @@ namespace TravelEase.Infrastructure.Data;
 
 public class AppDbContext : DbContext
 {
+    public AppDbContext() { }
+
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
     public DbSet<Tour> Tours { get; set; }
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<User> Users { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        string connectionString = @"Server=.\SQLEXPRESS;Database=TravelEaseDb;Trusted_Connection=True;TrustServerCertificate=True;";
+        if (optionsBuilder.IsConfigured)
+            return;
+
+        string connectionString = @"Server=localhost\SQLEXPRESS;Database=TravelEaseDb;Trusted_Connection=True;TrustServerCertificate=True;";
         optionsBuilder.UseSqlServer(connectionString);
+    }
+
+    // Konsolda növbəti əməliyyat məlumatları yenidən bazadan oxuyur.
+    public override int SaveChanges()
+    {
+        try
+        {
+            return base.SaveChanges();
+        }
+        finally
+        {
+            ChangeTracker.Clear();
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
