@@ -45,7 +45,3 @@
 ## SQL qoşulması
 
 Bağlantı üçün paket və konfiqurasiya `TravelEase.Infrastructure` layihəsinə aiddir. Lokal bağlantı sirrini repoya yazma. SQL Server-də e-poçt üçün böyük-kiçik hərfə həssas olmayan UNIQUE məhdudiyyəti və Bookings cədvəli üçün iki xarici açar nəzərdə tutulur. Şifrə təsdiqi saxlanılmır. Bu tədris versiyasında yalnız sınaq şifrələri istifadə et.
-
-## Yoxlamalar
-
-`tests/Checks.csproj` ayrıca konsol layihəsidir. `tests/Program.cs` sınaq məlumatlarını yaddaşda saxlayır. Repo qovluğundan `dotnet run --project tests/Checks.csproj` əmri ilə işə düşür. SQL tranzaksiyaları və paralel sorğular üçün ayrıca inteqrasiya sınağı lazımdır.
