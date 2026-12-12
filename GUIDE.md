@@ -88,9 +88,3 @@ GetForUpdate turu oxuyarkən UPDLOCK və HOLDLOCK ilə kilidləyir. İkinci reze
 2. Qalan 3 yerdən artıq sifariş verməyə çalış. Sonra sifarişi 8 yerə dəyiş. Boş yer sayı 2 olmalıdır.
 3. Rezervasiyanı iki dəfə ləğv et. Boş yer sayı hər iki dəfə 10 qalmalıdır. Cancelled filtrində qeyd görünməlidir.
 4. Proqramı bağlayıb aç. Admin hesabında rezervasiya tarixçəsini və aktiv yerlərin statistikasını müqayisə et.
-
-## Yoxlamalar
-
-`tests/Checks.csproj` ayrıca konsol layihəsidir. `tests/Program.cs` sınaq məlumatlarını yaddaşda saxlayır. Repo qovluğundan `dotnet run --project tests/Checks.csproj` əmri ilə işə düşür.
-
-`dotnet run --project tests/Checks.csproj -- --sql` əlavə olaraq `tests/SqlChecks.cs` faylındakı sınaqları işlədir. Lokal SQLEXPRESS-də unikal adlı müvəqqəti baza yaradır, migration tətbiq edir, sorğuları, rollback və paralel rezervasiyaları yoxlayır, sonda yalnız həmin bazanı silir.
