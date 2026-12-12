@@ -1,19 +1,18 @@
-using TravelEase.Domain.Entities;
-using TravelEase.Domain.Enums;
+using TravelEase.Application.Enums;
 using TravelEase.Application.DTOs;
 
 namespace TravelEase.Application.Validators;
 
 public static class FilterValidator
 {
-    public static void Validate(TourFilter filter)
+    public static void Validate(TourFilterDto filter)
     {
         CheckRange(filter.From, filter.To, filter.Direction);
         if (filter.MinPrice < 0 || filter.MaxPrice < 0 || filter.MinPrice > filter.MaxPrice)
             throw new ArgumentException("Qiymət aralığı yanlışdır.");
     }
 
-    public static void Validate(BookingFilter filter)
+    public static void Validate(BookingFilterDto filter)
     {
         CheckRange(filter.From, filter.To, filter.Direction);
         if (filter.Status.HasValue && !Enum.IsDefined(filter.Status.Value))

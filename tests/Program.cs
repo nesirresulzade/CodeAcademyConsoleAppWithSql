@@ -1,4 +1,5 @@
 using TravelEase.Application.DTOs;
+using TravelEase.Application.Enums;
 using TravelEase.Application.Interfaces;
 using TravelEase.Application.Interfaces.Repositories;
 using TravelEase.Application.Services;
@@ -24,7 +25,18 @@ Check(UserValidator.Email(" A@Example.org ") == "a@example.org", "Email");
 Reject<ArgumentException>(() => UserValidator.Email("a@domain"), "Invalid email");
 Reject<ArgumentException>(() => UserValidator.Password("weak", "weak"), "Weak password");
 Reject<ArgumentException>(() => UserValidator.Password("Example1!", "Example2!"), "Confirmation");
-Reject<ArgumentException>(() => FilterValidator.Validate(new TourFilter(MinPrice: 20, MaxPrice: 10)), "Price range");
+TourFilterDto tourFilter = new TourFilterDto
+{
+    MinPrice = 20,
+    MaxPrice = 10
+};
+Check(tourFilter.Direction == SortDirection.Asc, "Default tour sorting");
+Reject<ArgumentException>(() => FilterValidator.Validate(tourFilter), "Price range");
+
+BookingFilterDto bookingFilter = new BookingFilterDto();
+Check(bookingFilter.Status == null && bookingFilter.Direction == SortDirection.Asc, "Booking defaults");
+bookingFilter.Direction = SortDirection.Desc;
+FilterValidator.Validate(bookingFilter);
 
 var store = new TestStore();
 var service = new BookingService(store, new User { Id = 1 });
@@ -80,10 +92,10 @@ class TestStore : IUnitOfWork, ITourRepository, IBookingRepository
     public void Delete(int id) => throw new NotSupportedException();
     public void Update(Tour tour) => throw new NotSupportedException();
     public IReadOnlyList<Tour> SearchTours(string key) => throw new NotSupportedException();
-    public IReadOnlyList<Tour> FilterTours(TourFilter filter) => throw new NotSupportedException();
-    public IReadOnlyList<TourStatistics> GetMostBookedTours(int count) => throw new NotSupportedException();
+    public IReadOnlyList<Tour> FilterTours(TourFilterDto filter) => throw new NotSupportedException();
+    public IReadOnlyList<TourStatisticsDto> GetMostBookedTours(int count) => throw new NotSupportedException();
     public IReadOnlyList<Booking> GetAll(int? owner) => throw new NotSupportedException();
     public IReadOnlyList<Booking> GetBookingsByTour(int tour, int? owner) => throw new NotSupportedException();
     public IReadOnlyList<Booking> SearchBookings(string name, int? owner) => throw new NotSupportedException();
-    public IReadOnlyList<Booking> FilterBookings(BookingFilter filter, int? owner) => throw new NotSupportedException();
+    public IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter, int? owner) => throw new NotSupportedException();
 }

@@ -58,7 +58,7 @@ public class TourService(IUnitOfWork work, User currentUser) : ITourService
 
     public IReadOnlyList<Tour> SearchTours(string keyword) => work.Tours.SearchTours(keyword.Trim());
 
-    public IReadOnlyList<Tour> FilterTours(TourFilter filter)
+    public IReadOnlyList<Tour> FilterTours(TourFilterDto filter)
     {
         FilterValidator.Validate(filter);
         return work.Tours.FilterTours(filter);
@@ -66,7 +66,7 @@ public class TourService(IUnitOfWork work, User currentUser) : ITourService
 
     public int GetAvailableSeats(int tourId) => work.Tours.GetAvailableSeats(GetById(tourId).Id);
 
-    public IReadOnlyList<TourStatistics> GetMostBookedTours(int topCount)
+    public IReadOnlyList<TourStatisticsDto> GetMostBookedTours(int topCount)
     {
         RequireAdmin();
         if (topCount <= 0)

@@ -14,5 +14,5 @@ public interface IBookingService
     void Delete(int id);
     IReadOnlyList<Booking> GetBookingsByTour(int tourId);
     IReadOnlyList<Booking> SearchBookings(string name);
-    IReadOnlyList<Booking> FilterBookings(BookingFilter filter);
+    IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter);
 }

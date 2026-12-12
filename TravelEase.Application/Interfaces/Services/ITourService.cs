@@ -12,7 +12,7 @@ public interface ITourService
     void Update(Tour tour);
     void Delete(int id);
     IReadOnlyList<Tour> SearchTours(string keyword);
-    IReadOnlyList<Tour> FilterTours(TourFilter filter);
+    IReadOnlyList<Tour> FilterTours(TourFilterDto filter);
     int GetAvailableSeats(int tourId);
-    IReadOnlyList<TourStatistics> GetMostBookedTours(int topCount);
+    IReadOnlyList<TourStatisticsDto> GetMostBookedTours(int topCount);
 }

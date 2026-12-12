@@ -93,7 +93,7 @@ public class BookingService(IUnitOfWork work, User currentUser) : IBookingServic
 
     public IReadOnlyList<Booking> SearchBookings(string name) => work.Bookings.SearchBookings(name.Trim(), OwnerId);
 
-    public IReadOnlyList<Booking> FilterBookings(BookingFilter filter)
+    public IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter)
     {
         FilterValidator.Validate(filter);
         return work.Bookings.FilterBookings(filter, OwnerId);

@@ -22,7 +22,10 @@
 
 | Fayl | Vəzifə |
 |---|---|
-| DTOs/Filters.cs | İstəyə bağlı filtr sahələri, sıralama seçimi və tur reytinqinin nəticəsi |
+| DTOs/TourFilterDto.cs | Tur axtarışı üçün istiqamət, qiymət və tarix aralığı |
+| DTOs/BookingFilterDto.cs | Rezervasiyanın statusu və yaradılma tarixi üzrə filtr |
+| DTOs/TourStatisticsDto.cs | Turun adı və aktiv rezervasiyalarda tutulmuş yerlərin cəmi |
+| Enums/SortDirection.cs | Asc (1) artan, Desc (2) azalan sıra deməkdir. Hər iki filtr ilkin olaraq Asc seçir. |
 | Interfaces/Repositories/ITourRepository.cs | Tur sorğuları, boş yerlər, reytinq və yeniləmə üçün kilidli oxuma |
 | Interfaces/Repositories/IBookingRepository.cs | Rezervasiya sorğuları və istifadəçiyə görə məhdudlaşdırma |
 | Interfaces/Repositories/IUserRepository.cs | Hesab yaratmaq, e-poçtla tapmaq və şifrəni dəyişmək |
