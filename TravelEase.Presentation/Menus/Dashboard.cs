@@ -11,12 +11,16 @@ public class Dashboard
     private readonly AuthMenu auth;
     private readonly User user;
     private readonly TourMenu tours;
+    private readonly BookingMenu bookings;
 
     public Dashboard(IUnitOfWork work, AuthMenu auth, User user)
     {
         this.auth = auth;
         this.user = user;
-        tours = new TourMenu(new TourService(work, user), user.Role == UserRole.Admin);
+        bool admin = user.Role == UserRole.Admin;
+        var tourService = new TourService(work, user);
+        tours = new TourMenu(tourService, admin);
+        bookings = new BookingMenu(new BookingService(work, user), tourService, admin);
     }
 
     public void Show()
@@ -24,7 +28,13 @@ public class Dashboard
         while (true)
         {
             Header($"{user.FullName} · {user.Role}");
-            string choice = Choose("Dashboard", "Tours", "My profile", "Logout", "Exit");
+            string bookingLabel = user.Role == UserRole.Admin ? "Bookings" : "My bookings";
+            string choice = Choose("Dashboard", "Tours", bookingLabel, "My profile", "Logout", "Exit");
+            if (choice == bookingLabel)
+            {
+                bookings.Show();
+                continue;
+            }
             if (choice == "Tours")
             {
                 tours.Show();
