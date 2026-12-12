@@ -11,28 +11,25 @@ public class BookingMenu
 {
     private readonly IBookingService bookings;
     private readonly ITourService tours;
-    private readonly bool admin;
 
-    public BookingMenu(IBookingService bookings, ITourService tours, bool admin)
+    public BookingMenu(IBookingService bookings, ITourService tours)
     {
         this.bookings = bookings;
         this.tours = tours;
-        this.admin = admin;
     }
 
     public void Show()
     {
-        var options = new List<string>
+        string[] options =
         {
-            "List", "Book a tour", "Details", "Edit", "Cancel booking", "By tour", "Search", "Filter"
+            "Create booking", "All bookings", "Booking by ID", "Update booking", "Delete booking permanently",
+            "Bookings by tour", "Search bookings", "Filter bookings", "Cancel booking", "Back"
         };
-        if (admin) options.Add("Delete permanently");
-        options.Add("Back");
 
         while (true)
         {
             Header("Bookings · /back cancels input");
-            string choice = Choose("Bookings", options.ToArray());
+            string choice = Choose("Bookings", options);
             if (choice == "Back") return;
             Run(() => Execute(choice));
         }
@@ -42,15 +39,15 @@ public class BookingMenu
     {
         switch (choice)
         {
-            case "List": ListBookings(bookings.GetAll()); break;
-            case "Book a tour": Create(); break;
-            case "Details": ListBookings(new[] { SelectBooking() }); break;
-            case "Edit": Edit(SelectBooking()); break;
+            case "All bookings": ListBookings(bookings.GetAll()); break;
+            case "Create booking": Create(); break;
+            case "Booking by ID": ListBookings(new[] { SelectBooking() }); break;
+            case "Update booking": Edit(SelectBooking()); break;
             case "Cancel booking": Cancel(SelectBooking()); break;
-            case "By tour": ListBookings(bookings.GetBookingsByTour(Number("Tour ID"))); break;
-            case "Search": ListBookings(bookings.SearchBookings(Read("Customer name"))); break;
-            case "Filter": Filter(); break;
-            case "Delete permanently":
+            case "Bookings by tour": ListBookings(bookings.GetBookingsByTour(Number("Tour ID"))); break;
+            case "Search bookings": ListBookings(bookings.SearchBookings(Read("Customer name"))); break;
+            case "Filter bookings": Filter(); break;
+            case "Delete booking permanently":
                 Booking item = SelectBooking();
                 if (Confirm($"Permanently delete #{item.Id} for {item.CustomerName}?"))
                 {

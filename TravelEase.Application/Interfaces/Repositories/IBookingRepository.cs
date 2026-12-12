@@ -12,9 +12,8 @@ public interface IBookingRepository
     void Update(Booking booking);
     void Delete(int id);
 
-    // A null userId allows administrators to query all customers.
-    IReadOnlyList<Booking> GetAll(int? userId);
-    IReadOnlyList<Booking> GetBookingsByTour(int tourId, int? userId);
-    IReadOnlyList<Booking> SearchBookings(string customerName, int? userId);
-    IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter, int? userId);
+    IReadOnlyList<Booking> GetAll();
+    IReadOnlyList<Booking> GetBookingsByTour(int tourId);
+    IReadOnlyList<Booking> SearchBookings(string customerName);
+    IReadOnlyList<Booking> FilterBookings(BookingFilterDto filter);
 }

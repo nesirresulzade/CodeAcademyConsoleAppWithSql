@@ -42,8 +42,7 @@ internal static class SqlChecks
             var user = auth.Login("TEST@example.org", "Example1!");
             auth.ChangePassword(user, "Example1!", "Example2!", "Example2!");
             Check(auth.Login(user.Email, "Example2!").Id == user.Id, "login and password change");
-            var admin = new User { Role = UserRole.Admin };
-            var tours = new TourService(work, admin);
+            var tours = new TourService(work);
             var bookings = new BookingService(work, user);
             var today = DateOnly.FromDateTime(DateTime.Today);
             int id = tours.Create(new Tour { Name = "Qəbələ turu", Destination = "Qəbələ",
@@ -59,7 +58,7 @@ internal static class SqlChecks
             Check(tours.GetAvailableSeats(id) == 0 && tours.GetMostBookedTours(1)[0].BookedSeats == 10, "active sum");
             Check(bookings.FilterBookings(new BookingFilterDto { From = today, To = today,
                 Status = BookingStatus.Active })[0].Id == other, "inclusive date and seat order");
-            Check(bookings.SearchBookings("Ays").Count == 1 && work.Bookings.GetAll(user.Id + 1).Count == 0, "search and owner scope");
+            Check(bookings.SearchBookings("Ays").Count == 1 && work.Bookings.GetAll().Count == 2, "search and shared list");
             bookings.CancelBooking(other);
             bookings.CancelBooking(other);
             Check(tours.GetAvailableSeats(id) == 2 && bookings.GetBookingsByTour(id).Count == 2, "cancel and keep history");
@@ -91,7 +90,7 @@ internal static class SqlChecks
             var results = Task.WhenAll(Task.Run(Reserve), Task.Run(Reserve)).GetAwaiter().GetResult();
             Check(results.Count(success => success) == 1 && tours.GetAvailableSeats(id) == 0, "concurrent booking");
 
-            new BookingService(work, admin).Delete(other);
+            bookings.Delete(other);
             var tour = tours.GetById(second);
             tour.Price = 100;
             tours.Update(tour);
@@ -113,17 +112,31 @@ internal static class SqlChecks
         var auth = new AuthMenu(new AuthService(work));
         try
         {
-            Console.SetIn(new StringReader($"1\n5\nBakı [test]\nBakı\n{date:dd.MM.yyyy}\n35\n10\n2\n9\n3\n3\n5\n"));
-            var admin = new User { FullName = "Test Admin", Role = UserRole.Admin };
-            new Dashboard(work, auth, admin).Show();
-            int id = work.Tours.SearchTours("Bakı").Single().Id;
-
-            Console.SetIn(new StringReader("Test User\nmenu@example.org\nExample1!\nExample1!\nmenu@example.org\nExample1!\n2\n2\n1\nTest User\n3\n2\n1\n9\n4\n"));
+            Console.SetIn(new StringReader("Test User\nmenu@example.org\nExample1!\nExample1!\nmenu@example.org\nExample1!\n"));
             auth.Register();
             var user = auth.Login();
-            new Dashboard(work, auth, user).Show();
-            Check(work.Tours.GetAvailableSeats(id) == 7 && work.Bookings.GetAll(user.Id).Count == 1,
-                "admin creation, statistics, registration, login and booking via menus");
+            var dashboard = new Dashboard(work, auth, user);
+            Console.SetIn(new StringReader($"1\n1\nBakı [test]\nBakı\n{date:dd.MM.yyyy}\n35\n10\n2\n10\n3\n3\n5\n"));
+            dashboard.Show();
+            int id = work.Tours.SearchTours("Bakı").Single().Id;
+
+            Console.SetIn(new StringReader($"1\n2\n3\n{id}\n4\n{id}\n4\n45\n2\n6\nBakı\n7\n\n\n\n\n\n1\n8\n{id}\n9\n2\n10\n2\n1\n1\nTest User\n3\n2\n10\n5\n"));
+            dashboard.Show();
+            int bookingId = work.Bookings.GetBookingsByTour(id).Single().Id;
+            Check(work.Tours.GetById(id)!.Price == 45 && work.Tours.GetAvailableSeats(id) == 7,
+                "new account creates and updates a tour and books seats");
+
+            var second = new AuthService(work).Login("test@example.org", "Example2!");
+            var shared = new Dashboard(work, auth, second);
+            Console.SetIn(new StringReader($"2\n2\n3\n{bookingId}\n4\n{bookingId}\n2\n4\n2\n6\n{id}\n7\nTest\n8\n1\n\n\n1\n10\n5\n"));
+            shared.Show();
+            Check(work.Tours.GetAvailableSeats(id) == 6, "another account updates the booking");
+            Console.SetIn(new StringReader($"2\n9\n{bookingId}\n2\n10\n5\n"));
+            shared.Show();
+            Check(work.Bookings.GetById(bookingId)!.Status == BookingStatus.Cancelled, "shared cancellation");
+            Console.SetIn(new StringReader($"2\n5\n{bookingId}\n2\n10\n1\n5\n{id}\n2\n10\n5\n"));
+            shared.Show();
+            Check(work.Bookings.GetById(bookingId) == null && work.Tours.GetById(id) == null, "shared deletion via menus");
         }
         finally
         {
