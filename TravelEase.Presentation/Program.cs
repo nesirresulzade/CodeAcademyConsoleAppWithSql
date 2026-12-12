@@ -21,7 +21,11 @@ try
         if (choice == "Create account")
             Run(auth.Register);
         else
-            Run(() => new Dashboard(work, auth, auth.Login()).Show());
+        {
+            bool exit = false;
+            Run(() => exit = new Dashboard(work, auth, auth.Login()).Show(), false);
+            if (exit) break;
+        }
     }
 }
 catch (EndOfStreamException) { }

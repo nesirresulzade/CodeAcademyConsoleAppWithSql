@@ -12,6 +12,7 @@ public class Dashboard
     private readonly User user;
     private readonly TourMenu tours;
     private readonly BookingMenu bookings;
+    private readonly Reports reports;
 
     public Dashboard(IUnitOfWork work, AuthMenu auth, User user)
     {
@@ -20,16 +21,28 @@ public class Dashboard
         bool admin = user.Role == UserRole.Admin;
         var tourService = new TourService(work, user);
         tours = new TourMenu(tourService, admin);
-        bookings = new BookingMenu(new BookingService(work, user), tourService, admin);
+        var bookingService = new BookingService(work, user);
+        bookings = new BookingMenu(bookingService, tourService, admin);
+        reports = new Reports(tourService, bookingService);
     }
 
-    public void Show()
+    public bool Show()
     {
         while (true)
         {
             Header($"{user.FullName} · {user.Role}");
-            string bookingLabel = user.Role == UserRole.Admin ? "Bookings" : "My bookings";
-            string choice = Choose("Dashboard", "Tours", bookingLabel, "My profile", "Logout", "Exit");
+            bool admin = user.Role == UserRole.Admin;
+            reports.Summary(admin);
+            string bookingLabel = admin ? "Bookings" : "My bookings";
+            var options = new List<string> { "Tours", bookingLabel };
+            if (admin) options.Add("Statistics");
+            options.AddRange(new[] { "My profile", "Logout", "Exit" });
+            string choice = Choose("Dashboard", options.ToArray());
+            if (choice == "Statistics")
+            {
+                Run(reports.Show);
+                continue;
+            }
             if (choice == bookingLabel)
             {
                 bookings.Show();
@@ -40,8 +53,8 @@ public class Dashboard
                 tours.Show();
                 continue;
             }
-            if (choice == "Logout") return;
-            if (choice == "Exit") throw new EndOfStreamException();
+            if (choice == "Logout") return false;
+            if (choice == "Exit") return true;
             Run(() => auth.Profile(user));
         }
     }

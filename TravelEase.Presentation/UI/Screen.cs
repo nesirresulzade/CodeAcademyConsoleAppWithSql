@@ -41,11 +41,13 @@ public static class Screen
 
     public static int Number(string label, int maximum = int.MaxValue)
     {
+        if (maximum < 1)
+            throw new InvalidOperationException("No seats remain. Choose another tour.");
         while (true)
         {
             if (int.TryParse(Read(label), out int value) && value > 0 && value <= maximum)
                 return value;
-            Error("Enter a valid positive number.");
+            Error(maximum == int.MaxValue ? "Enter a positive number." : $"Enter a number from 1 to {maximum}.");
         }
     }
 
@@ -66,14 +68,17 @@ public static class Screen
 
     public static void Pause()
     {
-        if (!Console.IsInputRedirected) Read("Press Enter to continue");
+        if (Console.IsInputRedirected) return;
+        Console.Write("Press Enter to continue ");
+        Console.ReadLine();
     }
 
-    public static void Run(Action action)
+    public static void Run(Action action, bool pauseOnSuccess = true)
     {
         try
         {
             action();
+            if (!pauseOnSuccess) return;
         }
         catch (OperationCanceledException) { return; }
         catch (EndOfStreamException) { throw; }
