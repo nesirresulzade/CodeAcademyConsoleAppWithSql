@@ -1,0 +1,21 @@
+using TravelEase.Domain.Entities;
+using TravelEase.Domain.Enums;
+using TravelEase.Application.DTOs;
+
+namespace TravelEase.Application.Interfaces.Repositories;
+
+public interface ITourRepository
+{
+    int Create(Tour tour);
+    Tour? GetById(int id);
+    IReadOnlyList<Tour> GetAll();
+    void Update(Tour tour);
+    void Delete(int id);
+    IReadOnlyList<Tour> SearchTours(string keyword);
+    IReadOnlyList<Tour> FilterTours(TourFilter filter);
+    int GetAvailableSeats(int tourId);
+    IReadOnlyList<TourStatistics> GetMostBookedTours(int topCount);
+
+    // Hold an update lock until the transaction ends.
+    Tour? GetForUpdate(int id);
+}
