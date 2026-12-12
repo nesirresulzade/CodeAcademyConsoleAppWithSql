@@ -26,16 +26,16 @@ Hər modul üçün ayrıca branch açılır. İşlək dəyişikliklər ayrıca c
 
 | Branch | İşlər | Planlaşdırılan commit |
 |---|---|---:|
-| codex/01-project-setup | Solution, açılış paneli, layihə təlimatı | 3 |
-| codex/02-domain | Tur, rezervasiya və istifadəçi modelləri | 3 |
-| codex/03-contracts | Repository interfeysləri, filtrlər, Unit of Work | 3 |
-| codex/04-validation | Hesab, tur, rezervasiya və filtr yoxlamaları | 4 |
-| codex/05-services | Hesablar, turlar, rezervasiyalar və tutum testləri | 4 |
-| codex/06-sql | SQL bağlantısının inteqrasiyası, tranzaksiyalar, məlumatların saxlanması | 4 |
-| codex/07-auth | Qeydiyyat, giriş, profil və rollar | 3 |
-| codex/08-tours | Tur menyusu, CRUD, axtarış və filtrləmə | 4 |
-| codex/09-bookings | Rezervasiya menyusu, dəyişiklik, ləğv və axtarış | 4 |
-| codex/10-reports | Statistika, yekun testlər və təqdimat təlimatı | 3 |
+| nesir/01-project-setup | Solution, açılış paneli, layihə təlimatı | 3 |
+| nesir/02-domain | Tur, rezervasiya və istifadəçi modelləri | 3 |
+| nesir/03-contracts | Repository interfeysləri, filtrlər, Unit of Work | 3 |
+| nesir/04-validation | Hesab, tur, rezervasiya və filtr yoxlamaları | 4 |
+| nesir/05-services | Hesablar, turlar, rezervasiyalar və tutum testləri | 4 |
+| nesir/06-sql | SQL bağlantısının inteqrasiyası, tranzaksiyalar, məlumatların saxlanması | 4 |
+| nesir/07-auth | Qeydiyyat, giriş, profil və rollar | 3 |
+| nesir/08-tours | Tur menyusu, CRUD, axtarış və filtrləmə | 4 |
+| nesir/09-bookings | Rezervasiya menyusu, dəyişiklik, ləğv və axtarış | 4 |
+| nesir/10-reports | Statistika, yekun testlər və təqdimat təlimatı | 3 |
 
 ## SQL bağlantısı
 
