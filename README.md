@@ -1,15 +1,28 @@
 # TravelEase
 
-C# və SQL ilə tur rezervasiyası üçün tədris layihəsi. İlk beş modulun izahı [kod bələdçisində](GUIDE.md) verilib. Hazırda konsol açılış panelini göstərir.
+C# və SQL Server ilə tur rezervasiyası üçün tədris layihəsi. Qeydiyyat, giriş, tur və rezervasiya menyuları, axtarış, filtrlər və statistika daxildir. Faylların izahı [kod bələdçisində](GUIDE.md) verilib.
 
 ## İşə salmaq
 
-.NET 10 və ya uyğun daha yeni SDK ilə repo qovluğunda bu əmrləri icra et.
+.NET 10 SDK və lokal SQL Server Express tələb olunur. Yeni kompüterdə [SQL bağlantısını](GUIDE.md#sql-qoşulması) yoxla və mövcud migration-ı `Update-Database` ilə tətbiq et. Sonra repo qovluğunda bu əmrləri icra et.
 
 ```powershell
 dotnet build TravelEase.sln
 dotnet run --project TravelEase.Presentation
 ```
+
+Menyuda ↑ və ↓ ilə seçim et, Enter ilə təsdiqlə. Məlumat daxil edərkən geri qayıtmaq üçün `/back` yaz. Tarix formatı `dd.MM.yyyy` şəklindədir. Filtrdə lazım olmayan sahələri Enter ilə keç.
+
+## İlk admin
+
+Yeni hesablar User rolu ilə açılır. Öz sınaq hesabını qeydiyyatdan keçir. SQL Server Management Studio-da aşağıdakı nümunədə e-poçtu həmin hesabın ünvanı ilə əvəz et və əmri icra et. Sonra yenidən daxil ol.
+
+```sql
+USE TravelEaseDb;
+UPDATE dbo.Users SET Role = N'Admin' WHERE Email = N'admin@example.org';
+```
+
+Admin tur yaradır və bütün rezervasiyaları görür. Adi istifadəçi öz rezervasiyalarına baxır, onları dəyişir və ləğv edir. Ləğv tarixçəni saxlayır. Tam silmə yalnız admin üçündür.
 
 ## Layihələr
 
@@ -39,6 +52,6 @@ Hər modul üçün ayrıca branch açılır. İşlək dəyişikliklər ayrıca c
 
 ## SQL bağlantısı
 
-5-ci moduldan sonra SQL bağlantısını layihə sahibi quracaq. Bağlantı məlumatlarını və real şifrələri Git-ə əlavə etmə. Tədris versiyasında şifrələr görünəcək və açıq mətn kimi saxlanacaq. Yalnız sınaq məlumatlarından istifadə et.
+Tədris versiyasında şifrələr görünür və açıq mətn kimi saxlanılır. Yalnız sınaq məlumatlarından istifadə et.
 
-Rezervasiya zamanı Unit of Work eyni bağlantı və tranzaksiya daxilində tutum yoxlamasını və yazma əməliyyatını birləşdirəcək. Eyni tura paralel sorğular gələndə tutumun aşılmaması üçün əvvəlcə turun sətri kilidlənəcək. Xəta baş versə, əməliyyat geri qaytarılacaq.
+Rezervasiya zamanı Unit of Work tutum yoxlamasını və yazma əməliyyatını eyni tranzaksiyada birləşdirir. Turun sətri kilidlənir. Xəta baş versə, əməliyyat geri qaytarılır.
