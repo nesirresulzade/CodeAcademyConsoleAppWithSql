@@ -47,7 +47,21 @@
 
 ## SQL qoşulması
 
-Bağlantı üçün paket və konfiqurasiya `TravelEase.Infrastructure` layihəsinə aiddir. Lokal bağlantı sirrini repoya yazma. SQL Server-də e-poçt üçün böyük-kiçik hərfə həssas olmayan UNIQUE məhdudiyyəti və Bookings cədvəli üçün iki xarici açar nəzərdə tutulur. Şifrə təsdiqi saxlanılmır. Bu tədris versiyasında yalnız sınaq şifrələri istifadə et.
+`TravelEase.Infrastructure/Data/AppDbContext.cs` daxilində `DbSet` xüsusiyyətləri Tours, Bookings və Users cədvəllərini təmsil edir. `OnConfiguring` lokal `.\SQLEXPRESS` serverində TravelEaseDb bazasını və Windows hesabı ilə girişi seçir. Lokal bağlantı sirrini repoya yazma.
+
+`OnModelCreating` qiyməti iki onluq mərtəbə ilə saxlayır. E-poçt üçün unikal indeks böyük və kiçik hərf fərqini nəzərə almır. TourId və UserId xarici açarları rezervasiyaları tur və istifadəçi ilə əlaqələndirir. Role və Status mətn kimi saxlanılır. Bu tədris versiyasında yalnız sınaq şifrələri istifadə et.
+
+Visual Studio-da Package Manager Console vasitəsilə ilk migration fayllarını yarat.
+
+```powershell
+Add-Migration InitialCreate -Project TravelEase.Infrastructure -StartupProject TravelEase.Presentation -Context AppDbContext
+```
+
+Yaradılmış faylları yoxladıqdan sonra bazaya tətbiq etmək üçün ayrıca əmri işə sal.
+
+```powershell
+Update-Database -Project TravelEase.Infrastructure -StartupProject TravelEase.Presentation -Context AppDbContext
+```
 
 ## Yoxlamalar
 
