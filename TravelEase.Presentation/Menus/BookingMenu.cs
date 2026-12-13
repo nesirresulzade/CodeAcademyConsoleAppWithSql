@@ -67,7 +67,7 @@ public class BookingMenu
     private void ListBookings(IReadOnlyList<Booking> items)
     {
         var names = tours.GetAll().ToDictionary(t => t.Id, t => t.Name);
-        Forms.Pages(items, new[] { "ID", "Musteri", "Tour", "Yer sayi", "Status", "Yaradilma tarixi" }, b =>
+        Forms.Pages(items, new[] { "ID", "Musteri", "Tur", "Yer sayi", "Status", "Yaradilma tarixi" }, b =>
         {
             string color = b.Status == BookingStatus.Active ? "green" : "red";
             return new[] { b.Id.ToString(), Markup.Escape(b.CustomerName),
@@ -110,11 +110,11 @@ public class BookingMenu
         if (item.Status != BookingStatus.Active)
             throw new InvalidOperationException(Messages.BookingWasCanceled);
         ListBookings(new[] { item });
-        switch (Choose("Deyisdirilecek saheni secin", "Musteri", "Yer sayi", "Tour", "Geri"))
+        switch (Choose("Deyisdirilecek saheni secin", "Musteri", "Yer sayi", "Tur", "Geri"))
         {
             case "Musteri": item.CustomerName = Read("Musterinin adi ve soyadi"); break;
             case "Yer sayi": item.SeatCount = Number("Yeni yer sayi"); break;
-            case "Tour": item.TourId = SelectTour().Id; break;
+            case "Tur": item.TourId = SelectTour().Id; break;
             default: return;
         }
         if (!Confirm("Deyisiklikler saxlanilsin?")) return;

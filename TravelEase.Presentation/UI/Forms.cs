@@ -1,4 +1,5 @@
 using TravelEase.Application.Constans;
+using TravelEase.Application.Validators;
 using Spectre.Console;
 using System.Globalization;
 using TravelEase.Application.Enums;
@@ -26,10 +27,23 @@ public static class Forms
         {
             string input = Read(label + " (AZN)").Trim().Replace(',', '.');
             if (optional && input == "") return null;
-            if (decimal.TryParse(input, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture,
-                out decimal price) && price < 10000000000000000m && decimal.Round(price, 2) == price
-                && (optional || price > 0)) return price;
-            Error(Messages.InvalidPriceFormat);
+            if (!decimal.TryParse(input, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture,
+                out decimal price) || decimal.Round(price, 2) != price)
+            {
+                Error(Messages.InvalidPriceFormat);
+                continue;
+            }
+            if (price > TourValidator.MaxPrice)
+            {
+                Error(Messages.TourPriceTooLarge);
+                continue;
+            }
+            if (!optional && price <= 0)
+            {
+                Error(Messages.InvalidTourPrice);
+                continue;
+            }
+            return price;
         }
     }
 
