@@ -3,7 +3,8 @@
 ## Başlanğıc
 
 - `TravelEase.sln` dörd layihəni bir yerdə açır. Hər layihənin `.csproj` faylı .NET versiyasını və istinadlarını müəyyən edir.
-- `TravelEase.Presentation/Program.cs` UTF-8 mətn rejimini seçir, AppDbContext və UnitOfWork yaradır, girişdən sonra Dashboard açır.
+- `TravelEase.Presentation/Program.cs` UTF-8 mətn rejimini seçir və `TravelEaseApp.Start()` metodunu çağırır.
+- `TravelEase.Presentation/TravelEaseApp.cs` bazaya giriş üçün AppDbContext və UnitOfWork yaradır. ShowWelcomeMenu qeydiyyatı və girişi idarə edir. Proqram bağlananda və ya xəta baş verəndə `finally` bloku `db.Dispose()` çağıraraq resursları sərbəst buraxır.
 - `.gitignore` lokal IDE və build fayllarını Git-dən kənarda saxlayır.
 
 ## Domain
