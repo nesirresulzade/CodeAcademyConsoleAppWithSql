@@ -1,6 +1,7 @@
 using TravelEase.Domain.Entities;
 using TravelEase.Domain.Enums;
 using TravelEase.Application.DTOs;
+using TravelEase.Application.Constans;
 
 namespace TravelEase.Application.Validators;
 
@@ -11,14 +12,14 @@ public static class TourValidator
         tour.Name = tour.Name.Trim();
         tour.Destination = tour.Destination.Trim();
         if (tour.Name.Length is < 3 or > 150)
-            throw new ArgumentException("Tur adı 3–150 simvol olmalıdır.");
+            throw new ArgumentException(Messages.InvalidTourName);
         if (tour.Destination.Length is < 2 or > 100)
-            throw new ArgumentException("İstiqamət 2–100 simvol olmalıdır.");
+            throw new ArgumentException(Messages.InvalidTourDestination);
         if (tour.StartDate < DateOnly.FromDateTime(DateTime.Today))
-            throw new ArgumentException("Turun tarixi keçib.");
+            throw new ArgumentException(Messages.InvalidTourDate);
         if (tour.Price <= 0 || Math.Round(tour.Price, 2) != tour.Price)
-            throw new ArgumentException("Qiymət müsbət olmalı və qəpik dəqiqliyi ilə yazılmalıdır.");
+            throw new ArgumentException(Messages.InvalidTourPrice);
         if (tour.Capacity <= 0)
-            throw new ArgumentException("Tutum müsbət olmalıdır.");
+            throw new ArgumentException(Messages.InvalidTourCapacity);
     }
 }

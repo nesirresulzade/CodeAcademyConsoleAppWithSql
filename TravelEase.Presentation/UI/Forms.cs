@@ -1,3 +1,4 @@
+using TravelEase.Application.Constans;
 using Spectre.Console;
 using System.Globalization;
 using TravelEase.Application.Enums;
@@ -15,7 +16,7 @@ public static class Forms
             if (optional && input == "") return null;
             if (DateOnly.TryParseExact(input, "dd.MM.yyyy", CultureInfo.InvariantCulture,
                 DateTimeStyles.None, out DateOnly date)) return date;
-            Error("Use dd.MM.yyyy.");
+            Error(Messages.InvalidDateFormat);
         }
     }
 
@@ -28,21 +29,21 @@ public static class Forms
             if (decimal.TryParse(input, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture,
                 out decimal price) && price < 10000000000000000m && decimal.Round(price, 2) == price
                 && (optional || price > 0)) return price;
-            Error("Enter a valid price with up to two decimal places.");
+            Error(Messages.InvalidPriceFormat);
         }
     }
 
     public static SortDirection Direction(string field)
     {
-        string order = Choose("Sort by " + field, "1. ASC", "2. DESC");
-        return order == "1. ASC" ? SortDirection.Asc : SortDirection.Desc;
+        string order = Choose("Sirala: " + field, "1. Artan", "2. Azalan");
+        return order == "1. Artan" ? SortDirection.Asc : SortDirection.Desc;
     }
 
     public static void Pages<T>(IReadOnlyList<T> items, string[] columns, Func<T, string[]> row)
     {
         if (items.Count == 0)
         {
-            Console.WriteLine("No results.");
+            Console.WriteLine("Netice tapilmadi.");
             return;
         }
 
@@ -56,15 +57,15 @@ public static class Forms
             foreach (T item in items.Skip(page * 8).Take(8))
                 table.AddRow(row(item));
             AnsiConsole.Write(table);
-            Console.WriteLine($"{items.Count} results · Page {page + 1}/{pageCount}");
+            Console.WriteLine($"{items.Count} netice · Sehife {page + 1}/{pageCount}");
             if (pageCount == 1) return;
             var actions = new List<string>();
-            if (page < pageCount - 1) actions.Add("Next");
-            if (page > 0) actions.Add("Previous");
-            actions.Add("Back");
-            string choice = Choose("Pages", actions.ToArray());
-            if (choice == "Back") return;
-            page += choice == "Next" ? 1 : -1;
+            if (page < pageCount - 1) actions.Add("Novbeti");
+            if (page > 0) actions.Add("Evvelki");
+            actions.Add("Geri");
+            string choice = Choose("Sehifeler", actions.ToArray());
+            if (choice == "Geri") return;
+            page += choice == "Novbeti" ? 1 : -1;
         }
     }
 }

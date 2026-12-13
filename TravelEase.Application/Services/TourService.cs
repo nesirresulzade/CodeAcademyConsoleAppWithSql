@@ -4,6 +4,7 @@ using TravelEase.Application.DTOs;
 using TravelEase.Application.Interfaces;
 using TravelEase.Application.Validators;
 using TravelEase.Application.Interfaces.Services;
+using TravelEase.Application.Constans;
 
 namespace TravelEase.Application.Services;
 
@@ -18,7 +19,7 @@ public class TourService(IUnitOfWork work) : ITourService
     public IReadOnlyList<Tour> GetAll() => work.Tours.GetAll();
 
     public Tour GetById(int id) => work.Tours.GetById(id)
-        ?? throw new InvalidOperationException("Tur tapılmadı.");
+        ?? throw new InvalidOperationException(Messages.TourNotFound);
 
     public void Update(Tour tour)
     {
@@ -26,10 +27,10 @@ public class TourService(IUnitOfWork work) : ITourService
         work.ExecuteInTransaction(() =>
         {
             var previous = work.Tours.GetForUpdate(tour.Id)
-                ?? throw new InvalidOperationException("Tur tapılmadı.");
+                ?? throw new InvalidOperationException(Messages.TourNotFound);
             int reserved = previous.Capacity - work.Tours.GetAvailableSeats(tour.Id);
             if (tour.Capacity < reserved)
-                throw new InvalidOperationException("Tutum tutulmuş yerlərdən az ola bilməz.");
+                throw new InvalidOperationException(Messages.TourCapacityBelowBookedSeats);
             work.Tours.Update(tour);
         });
     }
@@ -39,9 +40,9 @@ public class TourService(IUnitOfWork work) : ITourService
         work.ExecuteInTransaction(() =>
         {
             if (work.Tours.GetForUpdate(id) == null)
-                throw new InvalidOperationException("Tur tapılmadı.");
+                throw new InvalidOperationException(Messages.TourNotFound);
             if (work.Bookings.GetBookingsByTour(id).Count > 0)
-                throw new InvalidOperationException("Rezervasiyası olan tur silinə bilməz.");
+                throw new InvalidOperationException(Messages.TourWithBookingsCannotBeDeleted);
             work.Tours.Delete(id);
         });
     }
@@ -59,7 +60,7 @@ public class TourService(IUnitOfWork work) : ITourService
     public IReadOnlyList<TourStatisticsDto> GetMostBookedTours(int topCount)
     {
         if (topCount <= 0)
-            throw new ArgumentException("Tur sayı müsbət olmalıdır.");
+            throw new ArgumentException(Messages.InvalidTourCount);
         return work.Tours.GetMostBookedTours(topCount);
     }
 }

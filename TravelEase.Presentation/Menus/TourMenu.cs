@@ -19,14 +19,14 @@ public class TourMenu
     {
         string[] options =
         {
-            "Create tour", "All tours", "Tour by ID", "Update tour", "Delete tour",
-            "Search tours", "Filter tours", "Available seats", "Most booked tours", "Back"
+            "Tur yarat", "Butun turlar", "ID ile tur tap", "Turu yenile", "Turu sil",
+            "Tur axtar", "Turlari filtrele", "Bos yerler", "En cox rezervasiya olunan turlar", "Geri"
         };
         while (true)
         {
-            Header("Tours · /back cancels input");
-            string choice = Choose("Tours", options);
-            if (choice == "Back") return;
+            Header("Turlar · Legv etmek ucun /back yazin");
+            string choice = Choose("Turlar", options);
+            if (choice == "Geri") return;
             Run(() => Execute(choice));
         }
     }
@@ -35,27 +35,27 @@ public class TourMenu
     {
         switch (choice)
         {
-            case "All tours": ListTours(tours.GetAll()); break;
-            case "Tour by ID": Details(tours.GetById(Number("Tour ID"))); break;
-            case "Available seats":
-                int free = tours.GetAvailableSeats(Number("Tour ID"));
-                Console.WriteLine($"Available seats: {free}");
+            case "Butun turlar": ListTours(tours.GetAll()); break;
+            case "ID ile tur tap": Details(tours.GetById(Number("Turun ID-si"))); break;
+            case "Bos yerler":
+                int free = tours.GetAvailableSeats(Number("Turun ID-si"));
+                Console.WriteLine($"Bos yerler: {free}");
                 break;
-            case "Search tours": ListTours(tours.SearchTours(Read("Name or destination"))); break;
-            case "Filter tours": Filter(); break;
-            case "Create tour": Create(); break;
-            case "Update tour": Edit(tours.GetById(Number("Tour ID"))); break;
-            case "Delete tour":
-                Tour tour = tours.GetById(Number("Tour ID"));
-                if (Confirm($"Delete {tour.Name}?"))
+            case "Tur axtar": ListTours(tours.SearchTours(Read("Turun adi ve ya istiqameti"))); break;
+            case "Turlari filtrele": Filter(); break;
+            case "Tur yarat": Create(); break;
+            case "Turu yenile": Edit(tours.GetById(Number("Turun ID-si"))); break;
+            case "Turu sil":
+                Tour tour = tours.GetById(Number("Turun ID-si"));
+                if (Confirm($"{tour.Name} turu silinsin?"))
                 {
                     tours.Delete(tour.Id);
-                    Success("Tour deleted.");
+                    Success("Tur silindi.");
                 }
                 break;
-            case "Most booked tours":
-                var results = tours.GetMostBookedTours(Number("Top count"));
-                Forms.Pages(results, new[] { "Tour", "Booked seats" },
+            case "En cox rezervasiya olunan turlar":
+                var results = tours.GetMostBookedTours(Number("Gosterilecek tur sayi"));
+                Forms.Pages(results, new[] { "Tur", "Rezervasiya olunan yerler" },
                     t => new[] { Markup.Escape(t.Name), t.BookedSeats.ToString() });
                 break;
         }
@@ -63,7 +63,7 @@ public class TourMenu
 
     private void ListTours(IReadOnlyList<Tour> items)
     {
-        Forms.Pages(items, new[] { "ID", "Tour", "Destination", "Date", "AZN", "Free / Total" }, t =>
+        Forms.Pages(items, new[] { "ID", "Tur", "Istiqamet", "Tarix", "AZN", "Bos yer / Umumi tutum" }, t =>
         {
             int free = tours.GetAvailableSeats(t.Id);
             string color = free == 0 ? "red" : free <= t.Capacity * 0.2 ? "yellow" : "green";
@@ -79,20 +79,20 @@ public class TourMenu
         int booked = tour.Capacity - tours.GetAvailableSeats(tour.Id);
         double ratio = (double)booked / tour.Capacity;
         int blocks = (int)(ratio * 20);
-        AnsiConsole.MarkupLine($"Occupancy  [aqua]{new string('█', blocks)}[/][grey]{new string('░', 20 - blocks)}[/] {ratio:P0}");
+        AnsiConsole.MarkupLine($"Doluluq  [aqua]{new string('█', blocks)}[/][grey]{new string('░', 20 - blocks)}[/] {ratio:P0}");
     }
 
     private void Filter()
     {
-        Console.WriteLine("Press Enter to skip any filter.");
+        Console.WriteLine("Filtri kecmek ucun Enter duymesini basin.");
         TourFilterDto filter = new TourFilterDto
         {
-            Destination = Read("Destination"),
-            MinPrice = Forms.Price("Minimum", true),
-            MaxPrice = Forms.Price("Maximum", true),
-            From = Forms.Date("From", true),
-            To = Forms.Date("To", true),
-            Direction = Forms.Direction("price")
+            Destination = Read("Istiqamet"),
+            MinPrice = Forms.Price("Minimum qiymet", true),
+            MaxPrice = Forms.Price("Maksimum qiymet", true),
+            From = Forms.Date("Baslangic tarixi", true),
+            To = Forms.Date("Son tarix", true),
+            Direction = Forms.Direction("qiymet")
         };
         ListTours(tours.FilterTours(filter));
     }
@@ -101,30 +101,30 @@ public class TourMenu
     {
         Tour tour = new Tour
         {
-            Name = Read("Tour name"),
-            Destination = Read("Destination"),
-            StartDate = Forms.Date("Start date")!.Value,
-            Price = Forms.Price("Price")!.Value,
-            Capacity = Number("Capacity")
+            Name = Read("Turun adi"),
+            Destination = Read("Istiqamet"),
+            StartDate = Forms.Date("Baslama tarixi")!.Value,
+            Price = Forms.Price("Qiymet")!.Value,
+            Capacity = Number("Tutum")
         };
-        if (Confirm($"Create {tour.Name} · {tour.Price:F2} AZN?"))
-            Success($"Tour #{tours.Create(tour)} created.");
+        if (Confirm($"{tour.Name} turu yaradilsin? · {tour.Price:F2} AZN"))
+            Success($"#{tours.Create(tour)} nomreli tur yaradildi.");
     }
 
     private void Edit(Tour tour)
     {
         Details(tour);
-        switch (Choose("Edit field", "Name", "Destination", "Date", "Price", "Capacity", "Back"))
+        switch (Choose("Deyisdirilecek saheni secin", "Ad", "Istiqamet", "Tarix", "Qiymet", "Tutum", "Geri"))
         {
-            case "Name": tour.Name = Read("New name"); break;
-            case "Destination": tour.Destination = Read("Destination"); break;
-            case "Date": tour.StartDate = Forms.Date("Start date")!.Value; break;
-            case "Price": tour.Price = Forms.Price("Price")!.Value; break;
-            case "Capacity": tour.Capacity = Number("Capacity"); break;
+            case "Ad": tour.Name = Read("Yeni ad"); break;
+            case "Istiqamet": tour.Destination = Read("Istiqamet"); break;
+            case "Tarix": tour.StartDate = Forms.Date("Baslama tarixi")!.Value; break;
+            case "Qiymet": tour.Price = Forms.Price("Qiymet")!.Value; break;
+            case "Tutum": tour.Capacity = Number("Tutum"); break;
             default: return;
         }
-        if (!Confirm("Save changes?")) return;
+        if (!Confirm("Deyisiklikler saxlanilsin?")) return;
         tours.Update(tour);
-        Success("Tour updated.");
+        Success("Tur yenilendi.");
     }
 }

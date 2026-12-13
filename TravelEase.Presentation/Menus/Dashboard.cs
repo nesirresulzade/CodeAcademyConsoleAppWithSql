@@ -30,24 +30,24 @@ public class Dashboard
         {
             Header(user.FullName);
             reports.Summary();
-            string choice = Choose("Dashboard", "Tours", "Bookings", "Statistics", "My profile", "Logout", "Exit");
-            if (choice == "Statistics")
+            string choice = Choose("Esas menyu", "Turlar", "Rezervasiyalar", "Statistika", "Profilim", "Hesabdan cix", "Proqramdan cix");
+            if (choice == "Statistika")
             {
                 Run(reports.Show);
                 continue;
             }
-            if (choice == "Bookings")
+            if (choice == "Rezervasiyalar")
             {
                 bookings.Show();
                 continue;
             }
-            if (choice == "Tours")
+            if (choice == "Turlar")
             {
                 tours.Show();
                 continue;
             }
-            if (choice == "Logout") return false;
-            if (choice == "Exit") return true;
+            if (choice == "Hesabdan cix") return false;
+            if (choice == "Proqramdan cix") return true;
             Run(() => auth.Profile(user));
         }
     }

@@ -25,18 +25,18 @@ public class AuthMenu
 
     public void Register()
     {
-        Header("Create account · /back to cancel");
-        string name = ReadValid("Full name", UserValidator.FullName);
-        string email = ReadValid("Email", UserValidator.Email);
-        Console.WriteLine("8+ characters with uppercase, lowercase, digit and special character.");
+        Header("Hesab yarat · Legv etmek ucun /back yazin");
+        string name = ReadValid("Ad ve soyad", UserValidator.FullName);
+        string email = ReadValid("E-poct", UserValidator.Email);
+        Console.WriteLine("Sifre en azi 8 simvoldan ibaret olmalidir: boyuk herf, kicik herf, reqem ve xususi simvol daxil edin.");
         while (true)
         {
-            string password = Read("Password");
-            string confirmation = Read("Confirm password");
+            string password = Read("Sifre");
+            string confirmation = Read("Sifreni tekrar daxil edin");
             try
             {
                 auth.Register(name, email, password, confirmation);
-                Success("Account created. Sign in to continue.");
+                Success("Hesab yaradildi. Davam etmek ucun daxil olun.");
                 return;
             }
             catch (ArgumentException ex) { Error(ex.Message); }
@@ -45,16 +45,16 @@ public class AuthMenu
 
     public User Login()
     {
-        Header("Sign in · /back to cancel");
-        return auth.Login(Read("Email"), Read("Password"));
+        Header("Daxil ol · Legv etmek ucun /back yazin");
+        return auth.Login(Read("E-poct"), Read("Sifre"));
     }
 
     public void Profile(User user)
     {
-        Header("My profile");
+        Header("Profilim");
         Console.WriteLine($"{user.FullName}  •  {user.Email}");
-        if (Choose("Account", "Change password", "Back") == "Back") return;
-        auth.ChangePassword(user, Read("Current password"), Read("New password"), Read("Confirm password"));
-        Success("Password updated.");
+        if (Choose("Hesab", "Sifreni deyis", "Geri") == "Geri") return;
+        auth.ChangePassword(user, Read("Cari sifre"), Read("Yeni sifre"), Read("Sifreni tekrar daxil edin"));
+        Success("Sifre yenilendi.");
     }
 }

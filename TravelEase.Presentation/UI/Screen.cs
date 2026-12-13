@@ -1,3 +1,4 @@
+using TravelEase.Application.Constans;
 using Spectre.Console;
 
 namespace TravelEase.Presentation;
@@ -19,7 +20,7 @@ public static class Screen
             Console.WriteLine(title);
             for (int i = 0; i < options.Length; i++)
                 Console.WriteLine($"{i + 1}. {options[i]}");
-            return options[Number("Choice", options.Length) - 1];
+            return options[Number("Secim", options.Length) - 1];
         }
 
         return AnsiConsole.Prompt(new SelectionPrompt<string>()
@@ -42,18 +43,18 @@ public static class Screen
     public static int Number(string label, int maximum = int.MaxValue)
     {
         if (maximum < 1)
-            throw new InvalidOperationException("No seats remain. Choose another tour.");
+            throw new InvalidOperationException(Messages.NoSeatsRemain);
         while (true)
         {
             if (int.TryParse(Read(label), out int value) && value > 0 && value <= maximum)
                 return value;
-            Error(maximum == int.MaxValue ? "Enter a positive number." : $"Enter a number from 1 to {maximum}.");
+            Error(maximum == int.MaxValue ? Messages.PositiveNumberRequired : $"1 ile {maximum} arasinda eded daxil edin.");
         }
     }
 
     public static bool Confirm(string message)
     {
-        return Choose(message, "No", "Yes") == "Yes";
+        return Choose(message, "Xeyr", "Beli") == "Beli";
     }
 
     public static void Success(string message)
@@ -69,7 +70,7 @@ public static class Screen
     public static void Pause()
     {
         if (Console.IsInputRedirected) return;
-        Console.Write("Press Enter to continue ");
+        Console.Write("Davam etmek ucun Enter duymesini basin ");
         Console.ReadLine();
     }
 
@@ -87,7 +88,7 @@ public static class Screen
         }
         catch (Exception ex) when (ex is System.Data.Common.DbException or Microsoft.EntityFrameworkCore.DbUpdateException)
         {
-            Error("Database operation failed. Check SQL Server and the migration.");
+            Error(Messages.DatabaseOperationFailed);
         }
         Pause();
     }

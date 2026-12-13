@@ -21,11 +21,11 @@ public class Reports
         var items = bookings.GetAll();
         int active = items.Count(b => b.Status == BookingStatus.Active);
         var table = new Table().RoundedBorder();
-        table.AddColumn("Tours");
-        table.AddColumn("Bookings");
-        table.AddColumn("[green]Active[/]");
-        table.AddColumn("[red]Cancelled[/]");
-        table.AddColumn("Reserved seats");
+        table.AddColumn("Turlar");
+        table.AddColumn("Rezervasiyalar");
+        table.AddColumn("[green]Aktiv[/]");
+        table.AddColumn("[red]Legv edilib[/]");
+        table.AddColumn("Rezervasiya olunan yerler");
         var values = new List<string>();
         values.Add(tours.GetAll().Count.ToString());
         values.Add(items.Count.ToString());
@@ -38,12 +38,12 @@ public class Reports
 
     public void Show()
     {
-        Header("Statistics");
+        Header("Statistika");
         Summary();
-        var results = tours.GetMostBookedTours(Number("Most booked tours · top count"));
+        var results = tours.GetMostBookedTours(Number("En cox rezervasiya olunan turlar · Gosterilecek tur sayi"));
         if (results.Count == 0 || results[0].BookedSeats == 0)
         {
-            Console.WriteLine("No active seats booked yet.");
+            Console.WriteLine("Hele aktiv rezervasiya olunmus yer yoxdur.");
             return;
         }
 

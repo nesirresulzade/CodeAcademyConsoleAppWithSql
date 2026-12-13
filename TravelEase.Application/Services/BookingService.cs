@@ -1,7 +1,7 @@
 using TravelEase.Domain.Entities;
 using TravelEase.Domain.Enums;
 using TravelEase.Application.DTOs;
-
+using TravelEase.Application.Constans;
 using TravelEase.Application.Interfaces;
 using TravelEase.Application.Validators;
 using TravelEase.Application.Interfaces.Services;
@@ -14,16 +14,16 @@ public class BookingService(IUnitOfWork work, User currentUser) : IBookingServic
     {
         var booking = forUpdate ? work.Bookings.GetForUpdate(id) : work.Bookings.GetById(id);
         if (booking == null)
-            throw new InvalidOperationException("Rezervasiya tapılmadı.");
+            throw new InvalidOperationException(Messages.BookingNotFound);
         return booking;
     }
 
     private void CheckCapacity(int tourId, int seats, int previousSeats)
     {
         var tour = work.Tours.GetForUpdate(tourId)
-            ?? throw new InvalidOperationException("Tur tapılmadı.");
+            ?? throw new InvalidOperationException(Messages.TourNotFound);
         if (tour.StartDate < DateOnly.FromDateTime(DateTime.Today))
-            throw new InvalidOperationException("Turun tarixi keçib.");
+            throw new InvalidOperationException(Messages.InvalidTourDate);
 
         int available = work.Tours.GetAvailableSeats(tourId);
         BookingValidator.CheckSeats(seats, available + previousSeats);
@@ -57,7 +57,7 @@ public class BookingService(IUnitOfWork work, User currentUser) : IBookingServic
         {
             var booking = Find(id, true);
             if (booking.Status != BookingStatus.Active)
-                throw new InvalidOperationException("Ləğv edilmiş rezervasiya dəyişdirilə bilməz.");
+                throw new InvalidOperationException(Messages.CanceledBookingCannotBeUpdated);
 
             int previousSeats = booking.TourId == tourId ? booking.SeatCount : 0;
             CheckCapacity(tourId, seats, previousSeats);
