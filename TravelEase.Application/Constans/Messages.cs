@@ -21,6 +21,7 @@ public static class Messages
     public const string InvalidTourDestination = "Istiqamet 2-100 simvol olmalidir.";
     public const string InvalidTourDate = "Turun tarixi kecib.";
     public const string InvalidTourPrice = "Qiymet musbet olmali ve qepik deqiqliyi ile yazilmalidir.";
+    public const string TourPriceTooLarge = "Qiymet icaze verilen hedden yuxaridir.";
     public const string InvalidTourCapacity = "Turun tutumu musbet olmalidir.";
     public const string TourCapacityBelowBookedSeats = "Tutum tutulmus yerlerden az ola bilmez.";
     public const string TourWithBookingsCannotBeDeleted = "Rezervasiyasi olan tur siline bilmez.";
