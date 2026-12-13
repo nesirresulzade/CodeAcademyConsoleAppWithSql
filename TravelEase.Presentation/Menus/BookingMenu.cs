@@ -1,3 +1,4 @@
+using TravelEase.Application.Constans;
 using Spectre.Console;
 using TravelEase.Application.DTOs;
 using TravelEase.Application.Interfaces.Services;
@@ -22,15 +23,15 @@ public class BookingMenu
     {
         string[] options =
         {
-            "Create booking", "All bookings", "Booking by ID", "Update booking", "Delete booking permanently",
-            "Bookings by tour", "Search bookings", "Filter bookings", "Cancel booking", "Back"
+            "Rezervasiya yarat", "Butun rezervasiyalar", "ID ile rezervasiya tap", "Rezervasiyani yenile", "Rezervasiyani hemiselik sil",
+            "Tura gore rezervasiyalar", "Rezervasiya axtar", "Rezervasiyalari filtrele", "Rezervasiyani legv et", "Geri"
         };
 
         while (true)
         {
-            Header("Bookings · /back cancels input");
-            string choice = Choose("Bookings", options);
-            if (choice == "Back") return;
+            Header("Rezervasiyalar · Legv etmek ucun /back yazin");
+            string choice = Choose("Rezervasiyalar", options);
+            if (choice == "Geri") return;
             Run(() => Execute(choice));
         }
     }
@@ -39,20 +40,20 @@ public class BookingMenu
     {
         switch (choice)
         {
-            case "All bookings": ListBookings(bookings.GetAll()); break;
-            case "Create booking": Create(); break;
-            case "Booking by ID": ListBookings(new[] { SelectBooking() }); break;
-            case "Update booking": Edit(SelectBooking()); break;
-            case "Cancel booking": Cancel(SelectBooking()); break;
-            case "Bookings by tour": ListBookings(bookings.GetBookingsByTour(Number("Tour ID"))); break;
-            case "Search bookings": ListBookings(bookings.SearchBookings(Read("Customer name"))); break;
-            case "Filter bookings": Filter(); break;
-            case "Delete booking permanently":
+            case "Butun rezervasiyalar": ListBookings(bookings.GetAll()); break;
+            case "Rezervasiya yarat": Create(); break;
+            case "ID ile rezervasiya tap": ListBookings(new[] { SelectBooking() }); break;
+            case "Rezervasiyani yenile": Edit(SelectBooking()); break;
+            case "Rezervasiyani legv et": Cancel(SelectBooking()); break;
+            case "Tura gore rezervasiyalar": ListBookings(bookings.GetBookingsByTour(Number("Turun ID-si"))); break;
+            case "Rezervasiya axtar": ListBookings(bookings.SearchBookings(Read("Musterinin adi"))); break;
+            case "Rezervasiyalari filtrele": Filter(); break;
+            case "Rezervasiyani hemiselik sil":
                 Booking item = SelectBooking();
-                if (Confirm($"Permanently delete #{item.Id} for {item.CustomerName}?"))
+                if (Confirm($"{item.CustomerName} ucun #{item.Id} nomreli rezervasiya hemiselik silinsin?"))
                 {
                     bookings.Delete(item.Id);
-                    Success("Booking deleted.");
+                    Success("Rezervasiya silindi.");
                 }
                 break;
         }
@@ -60,18 +61,18 @@ public class BookingMenu
 
     private Booking SelectBooking()
     {
-        return bookings.GetById(Number("Booking ID"));
+        return bookings.GetById(Number("Rezervasiyanin ID-si"));
     }
 
     private void ListBookings(IReadOnlyList<Booking> items)
     {
         var names = tours.GetAll().ToDictionary(t => t.Id, t => t.Name);
-        Forms.Pages(items, new[] { "ID", "Customer", "Tour", "Seats", "Status", "Created" }, b =>
+        Forms.Pages(items, new[] { "ID", "Musteri", "Tour", "Yer sayi", "Status", "Yaradilma tarixi" }, b =>
         {
             string color = b.Status == BookingStatus.Active ? "green" : "red";
             return new[] { b.Id.ToString(), Markup.Escape(b.CustomerName),
                 Markup.Escape(names.GetValueOrDefault(b.TourId, $"#{b.TourId}")),
-                b.SeatCount.ToString(), $"[{color}]{b.Status}[/]", b.CreatedAt.ToString("dd.MM.yyyy HH:mm") };
+                b.SeatCount.ToString(), $"[{color}]{(b.Status == BookingStatus.Active ? "Aktiv" : b.Status == BookingStatus.Cancelled ? "Legv edilib" : b.Status.ToString())}[/]", b.CreatedAt.ToString("dd.MM.yyyy HH:mm") };
         });
     }
 
@@ -83,66 +84,66 @@ public class BookingMenu
             if (tour.StartDate < DateOnly.FromDateTime(DateTime.Today)) continue;
             int free = tours.GetAvailableSeats(tour.Id);
             if (free <= 0) continue;
-            string label = $"#{tour.Id} {tour.Name} · {tour.Destination} · {tour.StartDate:dd.MM.yyyy} · {tour.Price:F2} AZN · {free} free";
+            string label = $"#{tour.Id} {tour.Name} · {tour.Destination} · {tour.StartDate:dd.MM.yyyy} · {tour.Price:F2} AZN · {free} bos yer";
             options.Add(label, tour);
         }
         if (options.Count == 0)
-            throw new InvalidOperationException("No upcoming tours with free seats.");
+            throw new InvalidOperationException(Messages.NoUpcomingToursWithFreeSeats);
 
-        string selected = Choose("Select a tour", options.Keys.Append("Back").ToArray());
-        if (selected == "Back") throw new OperationCanceledException();
+        string selected = Choose("Tur secin", options.Keys.Append("Geri").ToArray());
+        if (selected == "Geri") throw new OperationCanceledException();
         return options[selected];
     }
 
     private void Create()
     {
         Tour tour = SelectTour();
-        string name = Read("Customer full name");
-        int seats = Number("Seats", tours.GetAvailableSeats(tour.Id));
-        if (!Confirm($"Book {tour.Name} for {name} · {seats} seats · {seats * tour.Price:F2} AZN?")) return;
+        string name = Read("Musterinin adi ve soyadi");
+        int seats = Number("Yer sayi", tours.GetAvailableSeats(tour.Id));
+        if (!Confirm($"{name} ucun {tour.Name} turu rezervasiya edilsin? · {seats} yer · {seats * tour.Price:F2} AZN")) return;
         int id = bookings.Create(tour.Id, name, seats);
-        Success($"Booking #{id} created. Remaining seats: {tours.GetAvailableSeats(tour.Id)}");
+        Success($"Rezervasiya #{id} yaradildi. Qalan bos yerler: {tours.GetAvailableSeats(tour.Id)}");
     }
 
     private void Edit(Booking item)
     {
         if (item.Status != BookingStatus.Active)
-            throw new InvalidOperationException("This booking was cancelled.");
+            throw new InvalidOperationException(Messages.BookingWasCanceled);
         ListBookings(new[] { item });
-        switch (Choose("Edit field", "Customer", "Seats", "Tour", "Back"))
+        switch (Choose("Deyisdirilecek saheni secin", "Musteri", "Yer sayi", "Tour", "Geri"))
         {
-            case "Customer": item.CustomerName = Read("Customer full name"); break;
-            case "Seats": item.SeatCount = Number("New seat count"); break;
+            case "Musteri": item.CustomerName = Read("Musterinin adi ve soyadi"); break;
+            case "Yer sayi": item.SeatCount = Number("Yeni yer sayi"); break;
             case "Tour": item.TourId = SelectTour().Id; break;
             default: return;
         }
-        if (!Confirm("Save changes?")) return;
+        if (!Confirm("Deyisiklikler saxlanilsin?")) return;
         bookings.Update(item.Id, item.TourId, item.CustomerName, item.SeatCount);
-        Success("Booking updated.");
+        Success("Rezervasiya yenilendi.");
     }
 
     private void Cancel(Booking item)
     {
         if (item.Status == BookingStatus.Cancelled)
         {
-            Console.WriteLine("This booking was already cancelled.");
+            Console.WriteLine(Messages.BookingAlreadyCanceled);
             return;
         }
-        if (!Confirm($"Cancel #{item.Id} for {item.CustomerName} and release {item.SeatCount} seats?")) return;
+        if (!Confirm($"{item.CustomerName} ucun #{item.Id} nomreli rezervasiya legv edilsin ve {item.SeatCount} yer bosaldilsin?")) return;
         bookings.CancelBooking(item.Id);
-        Success($"Booking cancelled. Available seats: {tours.GetAvailableSeats(item.TourId)}");
+        Success($"Rezervasiya legv edildi. Bos yerler: {tours.GetAvailableSeats(item.TourId)}");
     }
 
     private void Filter()
     {
-        string status = Choose("Status", "All", "Active", "Cancelled");
+        string status = Choose("Status", "Hamisi", "Aktiv", "Legv edilib");
         BookingFilterDto filter = new BookingFilterDto();
-        if (status == "Active") filter.Status = BookingStatus.Active;
-        if (status == "Cancelled") filter.Status = BookingStatus.Cancelled;
-        Console.WriteLine("Press Enter to skip dates.");
-        filter.From = Forms.Date("Created from", true);
-        filter.To = Forms.Date("Created to", true);
-        filter.Direction = Forms.Direction("seats");
+        if (status == "Aktiv") filter.Status = BookingStatus.Active;
+        if (status == "Legv edilib") filter.Status = BookingStatus.Cancelled;
+        Console.WriteLine("Tarixleri kecmek ucun Enter duymesini basin.");
+        filter.From = Forms.Date("Yaradilma tarixi (baslangic)", true);
+        filter.To = Forms.Date("Yaradilma tarixi (son)", true);
+        filter.Direction = Forms.Direction("yer sayi");
         ListBookings(bookings.FilterBookings(filter));
     }
 }

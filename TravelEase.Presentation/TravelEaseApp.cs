@@ -18,7 +18,7 @@ public static class TravelEaseApp
         }
         catch (EndOfStreamException)
         {
-            Console.WriteLine("Input closed. Exiting TravelEase.");
+            Console.WriteLine("Melumat girisi baglandi. TravelEase baglanir.");
         }
         finally
         {
@@ -31,14 +31,14 @@ public static class TravelEaseApp
         bool exit = false;
         while (!exit)
         {
-            Screen.Header("Explore. Book. Travel.");
-            Console.WriteLine("Training app · Use test passwords only. Passwords are visible and saved as plain text.");
-            string choice = Screen.Choose("Welcome", "Sign in", "Create account", "Exit");
+            Screen.Header("Kesf et. Rezervasiya et. Seyahet et.");
+            Console.WriteLine("Telim tetbiqi · Yalniz sinaq sifrelerinden istifade edin. Sifreler gorunur ve aciq metn kimi saxlanilir.");
+            string choice = Screen.Choose("Xos gelmisiniz", "Daxil ol", "Hesab yarat", "Proqramdan cix");
 
-            if (choice == "Exit")
+            if (choice == "Proqramdan cix")
                 return;
 
-            if (choice == "Create account")
+            if (choice == "Hesab yarat")
             {
                 Screen.Run(auth.Register);
                 continue;

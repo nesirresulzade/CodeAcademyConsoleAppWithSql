@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TravelEase.Application.Constans;
 using TravelEase.Application.Interfaces.Repositories;
 using TravelEase.Domain.Entities;
 using TravelEase.Infrastructure.Data;
@@ -31,6 +32,6 @@ public class UserRepository : IUserRepository
         int count = db.Users.Where(u => u.Id == userId)
             .ExecuteUpdate(update => update.SetProperty(u => u.Password, password));
         if (count == 0)
-            throw new InvalidOperationException("İstifadəçi tapılmadı.");
+            throw new InvalidOperationException(Messages.UserNotFound);
     }
 }
