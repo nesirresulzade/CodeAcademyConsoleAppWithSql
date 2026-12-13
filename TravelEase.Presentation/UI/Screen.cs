@@ -81,7 +81,6 @@ public static class Screen
             if (!pauseOnSuccess) return;
         }
         catch (OperationCanceledException) { return; }
-        catch (EndOfStreamException) { throw; }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or UnauthorizedAccessException)
         {
             Error(ex.Message);

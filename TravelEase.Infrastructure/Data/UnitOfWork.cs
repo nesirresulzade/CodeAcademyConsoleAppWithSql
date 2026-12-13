@@ -22,7 +22,7 @@ public class UnitOfWork : IUnitOfWork
 
     public void ExecuteInTransaction(Action operation)
     {
-        using var transaction = db.Database.BeginTransaction();
+        var transaction = db.Database.BeginTransaction();
         try
         {
             operation();
@@ -32,6 +32,10 @@ public class UnitOfWork : IUnitOfWork
         {
             transaction.Rollback();
             throw;
+        }
+        finally
+        {
+            transaction.Dispose();
         }
     }
 }
