@@ -13,7 +13,14 @@ public class TourService(IUnitOfWork work) : ITourService
     public int Create(Tour tour)
     {
         TourValidator.Validate(tour);
-        return work.Tours.Create(tour);
+        work.ExecuteInTransaction(() =>
+        {
+            if (work.Tours.ExistsForCreate(tour))
+                throw new InvalidOperationException(Messages.TourAlreadyExists);
+
+            tour.Id = work.Tours.Create(tour);
+        });
+        return tour.Id;
     }
 
     public IReadOnlyList<Tour> GetAll() => work.Tours.GetAll();

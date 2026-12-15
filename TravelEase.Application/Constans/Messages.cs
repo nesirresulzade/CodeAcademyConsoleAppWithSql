@@ -17,7 +17,8 @@ public static class Messages
 
     // Tur
     public const string TourNotFound = "Tur tapilmadi.";
-    public const string InvalidTourName = "Tur adi 3-150 simvol olmalidir.";
+    public const string TourAlreadyExists = "Eyni istiqamet, tarix, qiymet ve tutumla tur artiq movcuddur.";
+    public const string InvalidTourName = "Tur adi yalniz herflerden ibaret olmalidir (3-150 herf).";
     public const string InvalidTourDestination = "Istiqamet 2-100 simvol olmalidir.";
     public const string InvalidTourDate = "Turun tarixi kecib.";
     public const string InvalidTourPrice = "Qiymet musbet olmali ve qepik deqiqliyi ile yazilmalidir.";

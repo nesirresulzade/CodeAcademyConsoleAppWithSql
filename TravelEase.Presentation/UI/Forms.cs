@@ -9,6 +9,16 @@ namespace TravelEase.Presentation;
 
 public static class Forms
 {
+    public static string TourName(string label)
+    {
+        while (true)
+        {
+            string? name = TourValidator.NormalizeName(Read(label));
+            if (name != null) return name;
+            Error(Messages.InvalidTourName);
+        }
+    }
+
     public static DateOnly? Date(string label, bool optional = false)
     {
         while (true)

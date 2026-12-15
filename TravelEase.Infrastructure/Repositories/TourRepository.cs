@@ -17,6 +17,17 @@ public class TourRepository : ITourRepository
         this.db = db;
     }
 
+    public bool ExistsForCreate(Tour tour)
+    {
+        // Eyni tur paralel yaradılmasın deyə yoxlama və əlavə etmə bir tranzaksiyada aparılır.
+        return db.Tours
+            .FromSqlRaw("SELECT * FROM [Tours] WITH (UPDLOCK, HOLDLOCK)")
+            .Any(t => t.Destination == tour.Destination
+                   && t.StartDate == tour.StartDate
+                   && t.Price == tour.Price
+                   && t.Capacity == tour.Capacity);
+    }
+
     public int Create(Tour item)
     {
         db.Tours.Add(item);

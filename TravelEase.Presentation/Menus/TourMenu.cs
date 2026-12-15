@@ -101,7 +101,7 @@ public class TourMenu
     {
         Tour tour = new Tour
         {
-            Name = Read("Turun adi"),
+            Name = Forms.TourName("Turun adi"),
             Destination = Read("Istiqamet"),
             StartDate = Forms.Date("Baslama tarixi")!.Value,
             Price = Forms.Price("Qiymet")!.Value,
@@ -116,7 +116,7 @@ public class TourMenu
         Details(tour);
         switch (Choose("Deyisdirilecek saheni secin", "Ad", "Istiqamet", "Tarix", "Qiymet", "Tutum", "Geri"))
         {
-            case "Ad": tour.Name = Read("Yeni ad"); break;
+            case "Ad": tour.Name = Forms.TourName("Yeni ad"); break;
             case "Istiqamet": tour.Destination = Read("Istiqamet"); break;
             case "Tarix": tour.StartDate = Forms.Date("Baslama tarixi")!.Value; break;
             case "Qiymet": tour.Price = Forms.Price("Qiymet")!.Value; break;

@@ -6,6 +6,7 @@ namespace TravelEase.Application.Interfaces.Repositories;
 
 public interface ITourRepository
 {
+    bool ExistsForCreate(Tour tour);
     int Create(Tour tour);
     Tour? GetById(int id);
     IReadOnlyList<Tour> GetAll();
