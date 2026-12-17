@@ -9,6 +9,8 @@ public interface IBookingRepository
     int Create(Booking booking);
     Booking? GetById(int id);
     Booking? GetForUpdate(int id);
+    Booking? FindCancelled(int tourId, int userId, string customerName, int seats);
+    bool HasActiveBookingAtDifferentPrice(int tourId, int userId, decimal price);
     void Update(Booking booking);
     void Delete(int id);
 

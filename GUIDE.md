@@ -13,7 +13,7 @@
 |---|---|
 | Entities/Tour.cs | İstiqamət, başlanğıc tarixi, bir nəfərin qiyməti və ümumi tutum |
 | Entities/User.cs | Ad, e-poçt və şifrə |
-| Entities/Booking.cs | UserId və TourId ilə əlaqələr, müştərinin adı, yer sayı, status və yaradılma vaxtı |
+| Entities/Booking.cs | UserId və TourId ilə əlaqələr, müştərinin adı, yer sayı, ümumi məbləğ, status, yaradılma və son yenilənmə vaxtı |
 | Enums/BookingStatus.cs | Active və Cancelled |
 
 ## Application
@@ -40,10 +40,21 @@
 
 ### Rezervasiyanın yenilənməsi
 
-1. BookingService.Update adı yoxlayır və ExecuteInTransaction çağırır.
-2. Find rezervasiyanı kilidli oxuyur və mövcudluğunu yoxlayır.
-3. CheckCapacity turu kilidli oxuyur. Eyni turda 3 boş yer və həmin rezervasiyada 5 yer varsa, yeni limit 8 olur. Tur dəyişdikdə yalnız yeni turun boş yerləri sayılır.
-4. Yoxlama keçəndə repository dəyişiklikləri yazır. SQL implementasiyası uğurlu halda commit, xəta zamanı rollback etməlidir.
+Rezervasiya yarananda `UnitPrice` bir yerin qiymətini, `TotalPrice` ümumi məbləği saxlayır. Turun qiymətini və ya müştərinin adını dəyişmək ümumi məbləğə təsir etmir. `PreviewUpdate` təsdiqdən əvvəl `BookingUpdateQuote` vasitəsilə qiyməti və geri ödənişi hesablayır.
+
+Məsələn, 5 nəfər üçün 40 AZN-dən 200 AZN ödənilib. Turun cari qiyməti 60 AZN olduqda aşağıdakı seçimlər var.
+
+| Əməliyyat | Nəticə |
+|---|---|
+| 5 yeri 7-yə artırmaq | Yalnız əlavə 2 yer yeni qiymətlə hesablanır. Cəmi 200 + 2 × 60 = 320 AZN olur. `UnitPrice` son təsdiqlənmiş qiyməti, yəni 60 AZN-i saxlayır. |
+| 2 yeri ayrıca götürmək | Başqa qeydiyyatlı hesabla daxil olduqda həmin hesab üçün eyni tura 120 AZN-lik rezervasiya yaranır. Əvvəlki 5 yer və 200 AZN olduğu kimi qalır. Əsas sessiya dəyişmir. |
+| 5 yeri 4-ə endirmək | Çıxarılan hər yer üçün turun cari qiymətinin 50%-i geri hesablanır. 200 − 30 = 170 AZN qalır. |
+
+Qiymət dəyişdikdə yer artırmaq üçün istifadəçi seçim etməlidir. Eyni hesabla həmin turda başqa qiymətə aktiv rezervasiya varsa, ayrıca rezervasiya yaratmaq olmur. Geri ödənişin cəmi qəpiyə yuvarlaqlaşdırılır və ödənilmiş məbləği aşmır. Proqram məbləği hesablayır və saxlayır. Bank köçürməsi etmir. Tam ləğv və silmə ayrı əməliyyatlardır.
+
+Təsdiqdən sonra servis tranzaksiyada rezervasiyanı və turu kilidli oxuyur. Qiymət, rezervasiya və boş yerlər təkrar yoxlanılır. Eyni turda 3 boş yer və həmin rezervasiyada 5 yer varsa, yeni limit 8 olur. Tur dəyişdikdə yalnız yeni turun boş yerləri sayılır. Uğurlu yeniləmə `CreatedAt` dəyərini saxlayır və `UpdatedAt` sahəsinə cari vaxtı yazır.
+
+`dotnet run --file tests/BookingPricing.cs` qiymət, boş yer, tarix və miqrasiya qaydalarını lokal SQL Express-də yoxlayır. Sınaq öz müvəqqəti bazasını yaradır və sonunda silir.
 
 ## SQL qoşulması
 
@@ -51,7 +62,7 @@
 
 `OnModelCreating` qiyməti iki onluq mərtəbə ilə saxlayır. E-poçt üçün unikal indeks böyük və kiçik hərf fərqini nəzərə almır. TourId və UserId xarici açarları rezervasiyaları tur və istifadəçi ilə əlaqələndirir. Status mətn kimi saxlanılır. Bu tədris versiyasında yalnız sınaq şifrələri istifadə et.
 
-ConnectionSqlDB və RemoveUserRoles migration-ları repodadır. İkinci migration Users cədvəlindən yalnız Role sütununu silir. Visual Studio-nun Package Manager Console pəncərəsində gözləyən migration-ları tətbiq et.
+`AddBookingTotalPriceAndUpdatedAt` miqrasiyası `Bookings` cədvəlinə iki sütun əlavə edir. Köhnə rezervasiyalarda ilkin qiymət saxlanılmadığı üçün onların məbləği miqrasiya zamanı turun cari qiyməti ilə bir dəfə hesablanır. İlk yeniləməyədək `UpdatedAt` boş qalır. `AddBookingUnitPrice` əvvəlki qeydlər üçün bir yerin qiymətini saxlanmış ümumi məbləği yer sayına bölməklə təyin edir. Visual Studio-nun Package Manager Console pəncərəsində gözləyən miqrasiyaları tətbiq et.
 
 ```powershell
 Update-Database -Project TravelEase.Infrastructure -StartupProject TravelEase.Presentation -Context AppDbContext

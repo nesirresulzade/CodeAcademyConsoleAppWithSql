@@ -43,9 +43,9 @@ public class AuthMenu
         }
     }
 
-    public User Login()
+    public User Login(string title = "Daxil ol")
     {
-        Header("Daxil ol · Legv etmek ucun /back yazin");
+        Header($"{title} · Legv etmek ucun /back yazin");
         return auth.Login(Read("E-poct"), Read("Sifre"));
     }
 

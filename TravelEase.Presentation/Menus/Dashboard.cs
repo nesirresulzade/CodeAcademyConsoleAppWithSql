@@ -20,7 +20,8 @@ public class Dashboard
         var tourService = new TourService(work);
         tours = new TourMenu(tourService);
         var bookingService = new BookingService(work, user);
-        bookings = new BookingMenu(bookingService, tourService);
+        bookings = new BookingMenu(bookingService, tourService,
+            () => new BookingService(work, auth.Login("Elave yerler ucun basqa hesabla daxil olun")));
         reports = new Reports(tourService, bookingService);
     }
 

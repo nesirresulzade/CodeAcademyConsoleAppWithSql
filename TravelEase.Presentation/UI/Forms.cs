@@ -19,6 +19,16 @@ public static class Forms
         }
     }
 
+    public static DateOnly TourStartDate()
+    {
+        while (true)
+        {
+            var date = Date($"Baslama tarixi · en tezi {TourValidator.EarliestStartDate:dd.MM.yyyy}")!.Value;
+            if (date >= TourValidator.EarliestStartDate) return date;
+            Error(Messages.TourStartDateMustBeFuture);
+        }
+    }
+
     public static DateOnly? Date(string label, bool optional = false)
     {
         while (true)

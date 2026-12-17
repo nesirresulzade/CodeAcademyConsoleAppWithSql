@@ -21,6 +21,7 @@ public static class Messages
     public const string InvalidTourName = "Tur adi yalniz herflerden ibaret olmalidir (3-150 herf).";
     public const string InvalidTourDestination = "Istiqamet 2-100 simvol olmalidir.";
     public const string InvalidTourDate = "Turun tarixi kecib.";
+    public const string TourStartDateMustBeFuture = "Turun baslama tarixi en tezi sabah ola biler.";
     public const string InvalidTourPrice = "Qiymet musbet olmali ve qepik deqiqliyi ile yazilmalidir.";
     public const string TourPriceTooLarge = "Qiymet icaze verilen hedden yuxaridir.";
     public const string InvalidTourCapacity = "Turun tutumu musbet olmalidir.";
@@ -33,6 +34,9 @@ public static class Messages
     public const string CanceledBookingCannotBeUpdated = "Legv edilmis rezervasiya deyisdirile bilmez.";
     public const string InvalidSeatCount = "Yer sayi musbet olmalidir.";
     public const string NotEnoughAvailableSeats = "Kifayet qeder bos yer yoxdur.";
+    public const string BookingPriceChoiceRequired = "Turun qiymeti deyisib. Yeni qiymeti tesdiq edin ve ya elave yerleri basqa hesabla rezervasiya edin.";
+    public const string BookingQuoteChanged = "Rezervasiya ve ya turun qiymeti deyisib. Meblegi yeniden yoxlayin.";
+    public const string AnotherAccountRequired = "Bu tur ucun elave rezervasiyani basqa hesabla yaradin.";
 
     // Filtr
     public const string InvalidPriceRange = "Qiymet araligi yanlisdir.";
@@ -43,6 +47,7 @@ public static class Messages
     public const string NoUpcomingToursWithFreeSeats = "Bos yeri olan gelecek tur tapilmadi.";
     public const string BookingWasCanceled = "Bu rezervasiya legv edilib.";
     public const string BookingAlreadyCanceled = "Bu rezervasiya artiq legv edilib.";
+    public const string CancelledBookingExists = "Bu melumatlarla legv edilmis rezervasiya var. Onu yeniden aktivlesdirin ve ya yenisini yaratmazdan evvel hemiselik silin.";
     public const string NoSeatsRemain = "Bos yer qalmayib. Basqa tur secin.";
     public const string PositiveNumberRequired = "Musbet eded daxil edin.";
     public const string InvalidDateFormat = "Tarixi dd.MM.yyyy formatinda daxil edin.";

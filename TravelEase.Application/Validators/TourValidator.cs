@@ -8,6 +8,7 @@ public static class TourValidator
 {
     // SQL Server maps Tour.Price as decimal(18, 2).
     public const decimal MaxPrice = 9_999_999_999_999_999.99m;
+    public static DateOnly EarliestStartDate => DateOnly.FromDateTime(DateTime.Today).AddDays(1);
 
     public static string? NormalizeName(string? name)
     {
@@ -26,8 +27,8 @@ public static class TourValidator
         tour.Destination = tour.Destination.Trim();
         if (tour.Destination.Length is < 2 or > 100)
             throw new ArgumentException(Messages.InvalidTourDestination);
-        if (tour.StartDate < DateOnly.FromDateTime(DateTime.Today))
-            throw new ArgumentException(Messages.InvalidTourDate);
+        if (tour.StartDate < EarliestStartDate)
+            throw new ArgumentException(Messages.TourStartDateMustBeFuture);
         if (tour.Price <= 0 || Math.Round(tour.Price, 2) != tour.Price)
             throw new ArgumentException(Messages.InvalidTourPrice);
         if (tour.Price > MaxPrice)

@@ -24,6 +24,8 @@ Giriş edən hər kəs bütün tur və rezervasiyaları idarə edir. Mövcud baz
 
 Ləğv edilmiş rezervasiya tarixçədə qalır. Tam silmə qeydi bazadan çıxarır. Turun rezervasiyaları varsa, həmin turu silmək olmur.
 
+Eyni hesab, tur, müştəri adı və yer sayı ilə ləğv edilmiş rezervasiya tapılarsa, proqram əvvəlki məbləği və cari qiymətlə hesablanan yeni yekunu göstərir. Təsdiqlədikdə həmin rezervasiya öz ID-si və yaradılma tarixi ilə yenidən aktivləşir. Yeni qeyd yaratmaq üçün əvvəlcə köhnə qeydi “Rezervasiyanı həmişəlik sil” menyusundan özün silməlisən.
+
 ## Layihələr
 
 | Layihə | Məsuliyyət |

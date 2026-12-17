@@ -49,6 +49,8 @@ public class AppDbContext : DbContext
 
         var booking = modelBuilder.Entity<Booking>();
         booking.Property(b => b.CustomerName).HasMaxLength(150);
+        booking.Property(b => b.UnitPrice).HasPrecision(18, 2);
+        booking.Property(b => b.TotalPrice).HasPrecision(28, 2);
         booking.Property(b => b.Status).HasConversion<string>().HasMaxLength(20);
 
         booking.HasOne<Tour>()

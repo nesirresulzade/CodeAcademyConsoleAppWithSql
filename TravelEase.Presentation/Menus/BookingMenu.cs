@@ -2,6 +2,7 @@ using TravelEase.Application.Constans;
 using Spectre.Console;
 using TravelEase.Application.DTOs;
 using TravelEase.Application.Interfaces.Services;
+using TravelEase.Application.Validators;
 using TravelEase.Domain.Entities;
 using TravelEase.Domain.Enums;
 using static TravelEase.Presentation.Screen;
@@ -12,11 +13,13 @@ public class BookingMenu
 {
     private readonly IBookingService bookings;
     private readonly ITourService tours;
+    private readonly Func<IBookingService> signInForAdditionalBooking;
 
-    public BookingMenu(IBookingService bookings, ITourService tours)
+    public BookingMenu(IBookingService bookings, ITourService tours, Func<IBookingService> signInForAdditionalBooking)
     {
         this.bookings = bookings;
         this.tours = tours;
+        this.signInForAdditionalBooking = signInForAdditionalBooking;
     }
 
     public void Show()
@@ -67,12 +70,14 @@ public class BookingMenu
     private void ListBookings(IReadOnlyList<Booking> items)
     {
         var names = tours.GetAll().ToDictionary(t => t.Id, t => t.Name);
-        Forms.Pages(items, new[] { "ID", "Musteri", "Tur", "Yer sayi", "Status", "Yaradilma tarixi" }, b =>
+        Forms.Pages(items, new[] { "ID", "Musteri", "Tur", "Yer sayi", "Cemi (AZN)", "Status", "Yaradildi", "Yenilendi" }, b =>
         {
             string color = b.Status == BookingStatus.Active ? "green" : "red";
+            string status = b.Status == BookingStatus.Active ? "Aktiv" : b.Status == BookingStatus.Cancelled ? "Legv edilib" : b.Status.ToString();
             return new[] { b.Id.ToString(), Markup.Escape(b.CustomerName),
                 Markup.Escape(names.GetValueOrDefault(b.TourId, $"#{b.TourId}")),
-                b.SeatCount.ToString(), $"[{color}]{(b.Status == BookingStatus.Active ? "Aktiv" : b.Status == BookingStatus.Cancelled ? "Legv edilib" : b.Status.ToString())}[/]", b.CreatedAt.ToString("dd.MM.yyyy HH:mm") };
+                b.SeatCount.ToString(), b.TotalPrice.ToString("F2"), $"[{color}]{status}[/]",
+                b.CreatedAt.ToString("dd.MM.yyyy HH:mm"), b.UpdatedAt?.ToString("dd.MM.yyyy HH:mm") ?? "-" };
         });
     }
 
@@ -100,9 +105,40 @@ public class BookingMenu
         Tour tour = SelectTour();
         string name = Read("Musterinin adi ve soyadi");
         int seats = Number("Yer sayi", tours.GetAvailableSeats(tour.Id));
-        if (!Confirm($"{name} ucun {tour.Name} turu rezervasiya edilsin? · {seats} yer · {seats * tour.Price:F2} AZN")) return;
-        int id = bookings.Create(tour.Id, name, seats);
-        Success($"Rezervasiya #{id} yaradildi. Qalan bos yerler: {tours.GetAvailableSeats(tour.Id)}");
+        CreateOrReactivate(bookings, tour, name, seats);
+    }
+
+    private void CreateOrReactivate(IBookingService account, Tour tour, string name, int seats, BookingUpdateQuote? source = null)
+    {
+        if (source != null && source.TourPrice != tour.Price)
+            throw new InvalidOperationException(Messages.BookingQuoteChanged);
+
+        var cancelled = account.FindCancelled(tour.Id, name, seats);
+        decimal total = seats * tour.Price;
+        if (cancelled != null)
+        {
+            Console.WriteLine($"Bu hesabda eyni melumatlarla legv edilmis rezervasiya var: #{cancelled.Id} · {cancelled.CustomerName} · {tour.Name}");
+            Console.WriteLine($"Evvelki mebleg: {cancelled.TotalPrice:F2} AZN");
+            Console.WriteLine($"Yeniden aktivlesdirme cari qiymetle hesablanir: {seats} x {tour.Price:F2} = {total:F2} AZN");
+            string activate = $"Rezervasiya #{cancelled.Id} yeniden aktivlesdirilsin · {total:F2} AZN";
+            string manualDelete = "Evvelki rezervasiyani ozum silib yenisini yaradacagam";
+            string choice = Choose("Ne etmek isteyirsiniz?", activate, manualDelete, "Geri");
+            if (choice == manualDelete)
+            {
+                Console.WriteLine($"Rezervasiyalar menyusunda 'Rezervasiyani hemiselik sil' secin ve ID olaraq {cancelled.Id} daxil edin. Sonra yeni rezervasiya yarada bilersiniz.");
+                return;
+            }
+            if (choice != activate || !Confirm($"#{cancelled.Id} nomreli rezervasiya {total:F2} AZN-e aktivlesdirilsin?")) return;
+        }
+        else if (!Confirm($"{name} ucun {tour.Name} turu rezervasiya edilsin? · {seats} yer · {total:F2} AZN")) return;
+
+        int id = source == null
+            ? account.Create(tour.Id, name, seats, tour.Price, cancelled?.Id)
+            : account.CreateAdditional(source, name, cancelled?.Id);
+        string action = cancelled == null ? "yaradildi" : "yeniden aktivlesdirildi";
+        Success($"Rezervasiya #{id} {action}. Cemi: {total:F2} AZN. Qalan bos yerler: {tours.GetAvailableSeats(tour.Id)}");
+        if (source != null)
+            Console.WriteLine($"Evvelki rezervasiya #{source.BookingId} deyismedi.");
     }
 
     private void Edit(Booking item)
@@ -110,16 +146,64 @@ public class BookingMenu
         if (item.Status != BookingStatus.Active)
             throw new InvalidOperationException(Messages.BookingWasCanceled);
         ListBookings(new[] { item });
-        switch (Choose("Deyisdirilecek saheni secin", "Musteri", "Yer sayi", "Tur", "Geri"))
+        string name = item.CustomerName;
+        int seats = item.SeatCount;
+        int tourId = item.TourId;
+        string change;
+        while (true)
         {
-            case "Musteri": item.CustomerName = Read("Musterinin adi ve soyadi"); break;
-            case "Yer sayi": item.SeatCount = Number("Yeni yer sayi"); break;
-            case "Tur": item.TourId = SelectTour().Id; break;
-            default: return;
+            switch (Choose("Deyisdirilecek saheni secin", "Musterinin adi", "Yer sayi", "Tur", "Geri"))
+            {
+                case "Musterinin adi":
+                    name = UserValidator.FullName(Read($"Musterinin adi · {item.CustomerName} yerine yeni ad ve soyad"));
+                    change = $"Musteri: {item.CustomerName} -> {name}";
+                    break;
+                case "Yer sayi":
+                    seats = Number($"Yer sayi · hazirda {item.SeatCount} yer. Yeni umumi yer sayini daxil edin");
+                    change = $"Yer sayi: {item.SeatCount} -> {seats}";
+                    break;
+                case "Tur":
+                    tourId = SelectTour().Id;
+                    change = $"Tur: #{item.TourId} -> #{tourId}";
+                    break;
+                default: return;
+            }
+            if (name != item.CustomerName || seats != item.SeatCount || tourId != item.TourId)
+                break;
+            Console.WriteLine("Deyisiklik yoxdur. Basqa sahe secin ve ya geri qayidin.");
         }
-        if (!Confirm("Deyisiklikler saxlanilsin?")) return;
-        bookings.Update(item.Id, item.TourId, item.CustomerName, item.SeatCount);
-        Success("Rezervasiya yenilendi.");
+        var quote = bookings.PreviewUpdate(item, tourId, seats);
+        if (quote.Difference != 0 && quote.PriceChanged)
+            Console.WriteLine($"Turun qiymeti deyisib. Evvel {quote.UnitPrice:F2} AZN, indi {quote.TourPrice:F2} AZN.");
+
+        if (quote.RequiresPriceChoice)
+        {
+            Console.WriteLine($"Evvelki {item.SeatCount} yer: {quote.OldTotal:F2} AZN. Elave {quote.Difference} yer: {quote.AdditionalCost:F2} AZN.");
+            string add = $"Yalniz elave yerleri yeni qiymetle bu rezervasiyaya daxil et · cemi {quote.NewTotal:F2} AZN";
+            string separate = $"Elave {quote.Difference} yeri basqa hesabla ayrica rezervasiya et · {quote.AdditionalCost:F2} AZN";
+            string choice = Choose("Qiymet secimi", add, separate, "Geri");
+            if (choice == "Geri") return;
+            if (choice == separate)
+            {
+                CreateAdditional(quote);
+                return;
+            }
+        }
+        if (quote.RefundLimited)
+            Console.WriteLine($"Geri odenis odenilmis meblegle mehdudlasir: {quote.Refund:F2} AZN");
+        else if (quote.Difference < 0)
+            Console.WriteLine($"{-quote.Difference} yer ucun geri odenis (cari qiymetin 50%-i): {quote.Refund:F2} AZN");
+
+        if (!Confirm($"{change} · Cemi: {quote.NewTotal:F2} AZN. Saxlanilsin?")) return;
+        bookings.Update(item.Id, tourId, name, seats, quote);
+        Success($"Rezervasiya yenilendi. Cemi: {quote.NewTotal:F2} AZN");
+    }
+
+    private void CreateAdditional(BookingUpdateQuote quote)
+    {
+        var otherAccount = signInForAdditionalBooking();
+        string name = Read("Yeni rezervasiya ucun musterinin adi ve soyadi");
+        CreateOrReactivate(otherAccount, tours.GetById(quote.TourId), name, quote.Difference, quote);
     }
 
     private void Cancel(Booking item)

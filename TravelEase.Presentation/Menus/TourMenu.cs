@@ -103,7 +103,7 @@ public class TourMenu
         {
             Name = Forms.TourName("Turun adi"),
             Destination = Read("Istiqamet"),
-            StartDate = Forms.Date("Baslama tarixi")!.Value,
+            StartDate = Forms.TourStartDate(),
             Price = Forms.Price("Qiymet")!.Value,
             Capacity = Number("Tutum")
         };
@@ -118,7 +118,7 @@ public class TourMenu
         {
             case "Ad": tour.Name = Forms.TourName("Yeni ad"); break;
             case "Istiqamet": tour.Destination = Read("Istiqamet"); break;
-            case "Tarix": tour.StartDate = Forms.Date("Baslama tarixi")!.Value; break;
+            case "Tarix": tour.StartDate = Forms.TourStartDate(); break;
             case "Qiymet": tour.Price = Forms.Price("Qiymet")!.Value; break;
             case "Tutum": tour.Capacity = Number("Tutum"); break;
             default: return;

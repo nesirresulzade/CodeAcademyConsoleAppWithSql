@@ -38,6 +38,21 @@ public class BookingRepository : IBookingRepository
             .SingleOrDefault();
     }
 
+    public Booking? FindCancelled(int tourId, int userId, string customerName, int seats)
+    {
+        return db.Bookings.AsNoTracking()
+            .Where(b => b.TourId == tourId && b.UserId == userId && b.Status == BookingStatus.Cancelled
+                && b.CustomerName == customerName && b.SeatCount == seats)
+            .OrderByDescending(b => b.UpdatedAt).ThenByDescending(b => b.Id)
+            .FirstOrDefault();
+    }
+
+    public bool HasActiveBookingAtDifferentPrice(int tourId, int userId, decimal price)
+    {
+        return db.Bookings.Any(b => b.TourId == tourId && b.UserId == userId
+            && b.Status == BookingStatus.Active && b.UnitPrice != price);
+    }
+
     public void Update(Booking item)
     {
         db.Bookings.Update(item);
