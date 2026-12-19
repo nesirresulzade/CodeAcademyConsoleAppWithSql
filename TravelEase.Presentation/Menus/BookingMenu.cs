@@ -70,7 +70,7 @@ public class BookingMenu
     private void ListBookings(IReadOnlyList<Booking> items)
     {
         var names = tours.GetAll().ToDictionary(t => t.Id, t => t.Name);
-        Forms.Pages(items, new[] { "ID", "Musteri", "Tur", "Yer sayi", "Cemi (AZN)", "Status", "Yaradildi", "Yenilendi" }, b =>
+        Forms.ShowTable(items, new[] { "ID", "Musteri", "Tur", "Yer sayi", "Cemi (AZN)", "Status", "Yaradildi", "Yenilendi" }, b =>
         {
             string color = b.Status == BookingStatus.Active ? "green" : "red";
             string status = b.Status == BookingStatus.Active ? "Aktiv" : b.Status == BookingStatus.Cancelled ? "Legv edilib" : b.Status.ToString();

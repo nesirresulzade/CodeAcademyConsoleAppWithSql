@@ -86,7 +86,7 @@ GetForUpdate turu oxuyarkən UPDLOCK və HOLDLOCK ilə kilidləyir. İkinci reze
 | Fayl | Vəzifə |
 |---|---|
 | UI/Screen.cs | Başlıq, ox düymələri ilə seçim, rəqəm girişi, təsdiq və xəta mesajları. Terminala giriş yönləndiriləndə rəqəmli menyu işləyir. |
-| UI/Forms.cs | Məbləğ və tarix daxil etməyi, ASC və DESC seçimini, cədvəllərdə hər səhifədə səkkiz nəticə göstərməyi idarə edir. |
+| UI/Forms.cs | Məbləğ və tarix girişini, ASC və DESC seçimini idarə edir. Tur və rezervasiya siyahılarında bütün nəticələri bir cədvəldə göstərir. |
 | Menus/AuthMenu.cs | Register, Login və profil üzərindən şifrə dəyişikliyi üçün məlumat toplayır. |
 | Menus/Dashboard.cs | Giriş edən hər kəs üçün eyni menyunu açır. |
 | Menus/TourMenu.cs | Tur CRUD əməliyyatlarını, axtarışı, filtrləri, boş yerləri və reytinqi göstərir. |

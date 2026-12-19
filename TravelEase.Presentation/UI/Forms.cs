@@ -73,7 +73,7 @@ public static class Forms
         return order == "1. Artan" ? SortDirection.Asc : SortDirection.Desc;
     }
 
-    public static void Pages<T>(IReadOnlyList<T> items, string[] columns, Func<T, string[]> row)
+    public static void ShowTable<T>(IReadOnlyList<T> items, string[] columns, Func<T, string[]> row)
     {
         if (items.Count == 0)
         {
@@ -81,25 +81,12 @@ public static class Forms
             return;
         }
 
-        int page = 0;
-        int pageCount = (items.Count + 7) / 8;
-        while (true)
-        {
-            var table = new Table().RoundedBorder();
-            foreach (string column in columns)
-                table.AddColumn("[aqua]" + column + "[/]");
-            foreach (T item in items.Skip(page * 8).Take(8))
-                table.AddRow(row(item));
-            AnsiConsole.Write(table);
-            Console.WriteLine($"{items.Count} netice · Sehife {page + 1}/{pageCount}");
-            if (pageCount == 1) return;
-            var actions = new List<string>();
-            if (page < pageCount - 1) actions.Add("Novbeti");
-            if (page > 0) actions.Add("Evvelki");
-            actions.Add("Geri");
-            string choice = Choose("Sehifeler", actions.ToArray());
-            if (choice == "Geri") return;
-            page += choice == "Novbeti" ? 1 : -1;
-        }
+        var table = new Table().RoundedBorder();
+        foreach (string column in columns)
+            table.AddColumn("[aqua]" + column + "[/]");
+        foreach (T item in items)
+            table.AddRow(row(item));
+        AnsiConsole.Write(table);
+        Console.WriteLine($"{items.Count} netice");
     }
 }

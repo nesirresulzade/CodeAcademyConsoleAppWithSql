@@ -55,7 +55,7 @@ public class TourMenu
                 break;
             case "En cox rezervasiya olunan turlar":
                 var results = tours.GetMostBookedTours(Number("Gosterilecek tur sayi"));
-                Forms.Pages(results, new[] { "Tur", "Rezervasiya olunan yerler" },
+                Forms.ShowTable(results, new[] { "Tur", "Rezervasiya olunan yerler" },
                     t => new[] { Markup.Escape(t.Name), t.BookedSeats.ToString() });
                 break;
         }
@@ -63,7 +63,7 @@ public class TourMenu
 
     private void ListTours(IReadOnlyList<Tour> items)
     {
-        Forms.Pages(items, new[] { "ID", "Tur", "Istiqamet", "Tarix", "AZN", "Bos yer / Umumi tutum" }, t =>
+        Forms.ShowTable(items, new[] { "ID", "Tur", "Istiqamet", "Tarix", "AZN", "Bos yer / Umumi tutum" }, t =>
         {
             int free = tours.GetAvailableSeats(t.Id);
             string color = free == 0 ? "red" : free <= t.Capacity * 0.2 ? "yellow" : "green";
