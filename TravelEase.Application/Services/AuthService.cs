@@ -10,12 +10,14 @@ namespace TravelEase.Application.Services;
 
 public class AuthService(IUnitOfWork work) : IAuthService
 {
+    public bool IsEmailRegistered(string email) => work.Users.GetByEmail(email) != null;
+
     public int Register(string fullName, string email, string password, string confirmation)
     {
         fullName = UserValidator.FullName(fullName);
         email = UserValidator.Email(email);
         UserValidator.Password(password, confirmation);
-        if (work.Users.GetByEmail(email) != null)
+        if (IsEmailRegistered(email))
             throw new InvalidOperationException(Messages.EmailAlreadyRegistered);
 
         return work.Users.Create(new User { FullName = fullName, Email = email, Password = password });
@@ -23,8 +25,9 @@ public class AuthService(IUnitOfWork work) : IAuthService
 
     public User Login(string email, string password)
     {
-        var user = work.Users.GetByEmail(email.Trim().ToLowerInvariant());
-        if (user == null || user.Password != password)
+        var user = work.Users.GetByEmail(email);
+        // SQL axtarışı böyük və kiçik hərfləri fərqləndirmir.
+        if (user == null || !string.Equals(user.Email, email, StringComparison.Ordinal) || user.Password != password)
             throw new UnauthorizedAccessException(Messages.InvalidCredentials);
         return user;
     }

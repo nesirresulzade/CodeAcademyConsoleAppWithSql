@@ -1,3 +1,4 @@
+using TravelEase.Application.Constans;
 using TravelEase.Application.Interfaces.Services;
 using TravelEase.Application.Validators;
 using TravelEase.Domain.Entities;
@@ -23,24 +24,28 @@ public class AuthMenu
         }
     }
 
+    private string ReadRegistrationEmail()
+    {
+        while (true)
+        {
+            string email = ReadValid("E-poct", UserValidator.Email);
+            if (!auth.IsEmailRegistered(email)) return email;
+            Error(Messages.EmailAlreadyRegistered);
+        }
+    }
+
     public void Register()
     {
         Header("Hesab yarat · Legv etmek ucun /back yazin");
         string name = ReadValid("Ad ve soyad", UserValidator.FullName);
-        string email = ReadValid("E-poct", UserValidator.Email);
+        string email = ReadRegistrationEmail();
         Console.WriteLine("Sifre en azi 8 simvoldan ibaret olmalidir: boyuk herf, kicik herf, reqem ve xususi simvol daxil edin.");
-        while (true)
-        {
-            string password = Read("Sifre");
-            string confirmation = Read("Sifreni tekrar daxil edin");
-            try
-            {
-                auth.Register(name, email, password, confirmation);
-                Success("Hesab yaradildi. Davam etmek ucun daxil olun.");
-                return;
-            }
-            catch (ArgumentException ex) { Error(ex.Message); }
-        }
+        string password = ReadValid("Sifre", UserValidator.Password);
+        string confirmation = ReadValid("Sifreni tekrar daxil edin",
+            input => UserValidator.PasswordConfirmation(password, input));
+
+        auth.Register(name, email, password, confirmation);
+        Success("Hesab yaradildi. Davam etmek ucun daxil olun.");
     }
 
     public User Login(string title = "Daxil ol")

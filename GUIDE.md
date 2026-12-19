@@ -93,6 +93,14 @@ GetForUpdate turu oxuyarkən UPDLOCK və HOLDLOCK ilə kilidləyir. İkinci reze
 | Menus/BookingMenu.cs | Boş yeri olan turları seçməyə imkan verir. Təsdiqdən əvvəl cari qiyməti yer sayına vurur. |
 | Menus/Reports.cs | Dashboard saylarını və ən çox yer tutulan turların qrafikini göstərir. |
 
+### Girişi yoxlamaq üçün
+
+Qeydiyyatda e-poçtun əvvəlindəki və sonundakı boşluqlar silinir, hərflərin yazılışı saxlanılır. Giriş zamanı e-poçt bazadakı dəyərlə tam uyğun gəlməlidir.
+
+1. `Nesir@example.com` ilə hesab yarat və həmin ünvanla daxil ol.
+2. Eyni şifrə ilə `nesir@example.com`, `Nesir@Example.com` və ya sonuna boşluq əlavə edilmiş ünvanı sına. Hər üç halda giriş rədd edilməlidir.
+3. `nesir@example.com` ilə ikinci hesab yaratmağa çalış. Sistem ünvanın artıq qeydiyyatda olduğunu bildirməlidir.
+
 ### Təqdimatda sınamaq üçün
 
 1. Giriş etdikdən sonra 10 yerlik tur yarat və 7 yer götür.
