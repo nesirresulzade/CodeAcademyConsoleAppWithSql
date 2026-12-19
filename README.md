@@ -4,7 +4,11 @@ C# və SQL Server ilə tur rezervasiyası üçün tədris layihəsi. Qeydiyyat, 
 
 ## İşə salmaq
 
-.NET 10 SDK və lokal SQL Server Express tələb olunur. Yeni kompüterdə [SQL bağlantısını](GUIDE.md#sql-qoşulması) yoxla və mövcud migration-ı `Update-Database` ilə tətbiq et. Sonra repo qovluğunda bu əmrləri icra et.
+.NET 10 SDK və SQL Server tələb olunur. Hazır məlumatlarla sınaq üçün aşağıdakı addımları izlə.
+
+1. SQL Server Management Studio-da (SSMS) `localhost\SQLEXPRESS` serverinə Windows Authentication ilə qoşul. Başqa server istifadə edirsənsə, [AppDbContext.cs](TravelEase.Infrastructure/Data/AppDbContext.cs) faylında `Server=` dəyərini həmin serverin adı ilə əvəz et.
+2. [TravelEaseDb.sql](TravelEaseDb.sql) faylını SSMS-də aç və bütün faylı **Execute (F5)** ilə icra et. Skript bazanı yaradır, 12 tur, 2 sınaq hesabı və 1 ləğv edilmiş rezervasiya əlavə edir. Bazada artıq cədvəllər varsa, idxal dayanır. Bu üsulda `Update-Database` lazım deyil.
+3. Layihənin kök qovluğunda aşağıdakı əmrləri icra et. Proqrama `demo@example.com` və `Demo123!` ilə daxil ol və ya yeni hesab yarat.
 
 ```powershell
 dotnet build TravelEase.sln

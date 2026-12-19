@@ -77,7 +77,7 @@ public class BookingMenu
             return new[] { b.Id.ToString(), Markup.Escape(b.CustomerName),
                 Markup.Escape(names.GetValueOrDefault(b.TourId, $"#{b.TourId}")),
                 b.SeatCount.ToString(), b.TotalPrice.ToString("F2"), $"[{color}]{status}[/]",
-                b.CreatedAt.ToString("dd.MM.yyyy HH:mm"), b.UpdatedAt?.ToString("dd.MM.yyyy HH:mm") ?? "-" };
+                b.CreatedAt.ToString("dd.MM.yyyy"), b.UpdatedAt?.ToString("dd.MM.yyyy") ?? "-" };
         });
     }
 

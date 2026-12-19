@@ -52,6 +52,8 @@ public class AppDbContext : DbContext
         booking.Property(b => b.UnitPrice).HasPrecision(18, 2);
         booking.Property(b => b.TotalPrice).HasPrecision(28, 2);
         booking.Property(b => b.Status).HasConversion<string>().HasMaxLength(20);
+        booking.Property(b => b.CreatedAt).HasColumnType("datetime");
+        booking.Property(b => b.UpdatedAt).HasColumnType("datetime");
 
         booking.HasOne<Tour>()
             .WithMany()
