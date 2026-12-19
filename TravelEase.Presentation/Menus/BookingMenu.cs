@@ -226,7 +226,12 @@ public class BookingMenu
         if (status == "Legv edilib") filter.Status = BookingStatus.Cancelled;
         Console.WriteLine("Tarixleri kecmek ucun Enter duymesini basin.");
         filter.From = Forms.Date("Yaradilma tarixi (baslangic)", true);
-        filter.To = Forms.Date("Yaradilma tarixi (son)", true);
+        while (true)
+        {
+            filter.To = Forms.Date("Yaradilma tarixi (son)", true);
+            if (filter.To == null || filter.From == null || filter.To >= filter.From) break;
+            Error(Messages.EndDateBeforeStart);
+        }
         filter.Direction = Forms.Direction("yer sayi");
         ListBookings(bookings.FilterBookings(filter));
     }

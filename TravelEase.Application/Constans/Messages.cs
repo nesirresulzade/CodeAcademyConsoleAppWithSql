@@ -41,6 +41,7 @@ public static class Messages
     // Filtr
     public const string InvalidPriceRange = "Qiymet araligi yanlisdir.";
     public const string InvalidBookingStatus = "Status yanlisdir.";
+    public const string EndDateBeforeStart = "Son tarix baslangic tarixinden evvel ola bilmez.";
     public const string InvalidDateRangeOrSort = "Tarix araligi ve ya siralama yanlisdir.";
 
     // Konsol xetalari
